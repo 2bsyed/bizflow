@@ -3,12 +3,23 @@
 ## Authentication & Session Handling
 
 - Powered by Supabase Auth with server-side SSR cookie management (`@supabase/ssr`).
-- Active organization selection is stored in an HTTP-only cookie and validated against `memberships` on every request; client-supplied `organization_id` values are never trusted blindly.
+- `middleware.ts` refreshes auth cookies on every request and enforces authentication for protected routes (`/overview`, `/sales`, `/purchases`, `/inventory`, `/customers`, `/suppliers`, `/collections`, `/reports`, `/team`, `/settings`, `/onboarding`).
+- Active organization selection is stored in the HTTP-only `bizflow_org_id` cookie and verified against `public.memberships` (`status = 'ACTIVE'`) in `lib/auth/context.ts` on every server render and API request. Client-supplied organization IDs without an active membership row are rejected with `403`.
+- Password recovery (`/forgot-password` → `/auth/callback?next=/reset-password` → `/reset-password`) and email verification use Supabase PKCE code exchange.
 
-## Authorization (RBAC + RLS)
+## Authorization (RBAC + PostgreSQL RLS)
 
-- **Application RBAC**: Fine-grained permission checks in `services/` and server routes evaluate the user's assigned role (`OWNER`, `ADMIN`, `ACCOUNTANT`, `WAREHOUSE_MANAGER`, `SALES_REPRESENTATIVE`) within the current organization.
-- **PostgreSQL RLS**: Every tenant table enforces `organization_id` membership and role checks via `SECURITY DEFINER` helper functions kept in a private schema or scoped carefully with `auth.uid()` checks.
+- **Roles**: `OWNER`, `ADMIN`, `ACCOUNTANT`, `WAREHOUSE_MANAGER`, `SALES_REPRESENTATIVE`.
+- **Server-Side RBAC**: `requireApiPermission` and `requirePageOrgContext` evaluate the user's role in the active organization via `lib/permissions/rbac.ts`. Non-Owners cannot assign or modify `OWNER` memberships, and actors cannot suspend themselves.
+- **PostgreSQL RLS**: Every tenant table in `public` enables Row-Level Security using `private.is_org_member(organization_id)`, `private.has_org_permission(organization_id, permission_code)`, and `private.get_org_role(organization_id)` defined in the non-exposed `private` schema with `search_path = ''`.
+- **RPC Hardening**: `SECURITY DEFINER` RPCs revoke `EXECUTE` from `public` and `anon`, granting execution only to `authenticated` and `service_role`, and explicitly validate `auth.uid()` and organization membership/permissions inside the function body.
+
+## Tenant Isolation Verification
+
+- Verified by `tests/integration/rls-tenant-isolation.test.ts` against live Supabase PostgreSQL:
+  - Cross-tenant `SELECT`, `INSERT`, `UPDATE`, `DELETE`, and RPC calls across two separate organizations are denied.
+  - Cross-tenant invitation hijacking is denied.
+  - Intra-organization role restrictions (e.g., `SALES_REPRESENTATIVE` attempting settings/supplier/invitation writes) are denied at both RLS and server layers.
 
 ## Secret Management
 

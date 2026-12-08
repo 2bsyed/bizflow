@@ -5,7 +5,7 @@
 - [x] Create private GitHub repository (`2bsyed/bizflow`) with `main` and `development` branches
 - [x] Provision Supabase project (`bizflow-production`, `ap-southeast-1`)
 - [x] Scaffold Next.js App Router, Tailwind CSS, TypeScript, Vitest, Playwright & `/api/health`
-- [ ] Connect Vercel deployment pipeline (pending Vercel plugin sign-in)
+- [x] Connect Vercel deployment pipeline (`bizflow` linked to `2bsyed/bizflow`)
 
 ## Milestone 2: Authentication, Tenancy & Database Foundation
 - [x] Supabase PostgreSQL schema migrations (55 tables, indexes, triggers, storage buckets) & RLS policies

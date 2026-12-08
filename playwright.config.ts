@@ -11,6 +11,12 @@ export default defineConfig({
     baseURL: process.env.NEXT_PUBLIC_APP_URL ?? 'http://localhost:3000',
     trace: 'on-first-retry',
   },
+  webServer: {
+    command: 'npm run start -- -p 3000',
+    url: 'http://localhost:3000/api/health',
+    reuseExistingServer: !process.env.CI,
+    timeout: 60000,
+  },
   projects: [
     {
       name: 'chromium',
