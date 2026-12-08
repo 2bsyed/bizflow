@@ -24,11 +24,11 @@
 - [ ] Purchase Orders, Goods Receiving, Supplier Invoices, Returns & Payments
 
 ## Milestone 5: Sales, Invoicing & Deliveries
-- [ ] Customers, directory, credit limits & ageing
-- [ ] Sales Orders, Invoices, Deliveries, Sales Returns
+- [x] Customers, directory, price lists, credit limits, ledger, statements & receivables ageing (`/customers`, `/customers/credit`, `/customers/[id]`)
+- [x] Sales Orders, Invoices, Partial/Multiple Deliveries, Sales Returns & Credit Notes (`/sales/orders`, `/sales/invoices`, `/sales/invoices/[id]`, `/sales/deliveries`, `/sales/returns`)
 
 ## Milestone 6: Collections & Cash Reconciliation
-- [ ] Customer collections & multi-invoice allocations
+- [x] Customer collections, multi-invoice allocations, unallocated receipts & credit note application (`/collections`)
 - [ ] Cash accounts, sessions, expenses, handovers & reconciliation
 
 ## Milestone 7: Dashboard, Analytics & Reporting

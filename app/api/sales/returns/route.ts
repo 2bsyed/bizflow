@@ -1,0 +1,34 @@
+import { NextResponse, type NextRequest } from 'next/server';
+import { requireApiPermission } from '@/lib/auth/context';
+import { handleApiError } from '@/lib/utils/api-response';
+import { createSalesReturnSchema } from '@/lib/validations/sales';
+import { listSalesReturns } from '@/repositories/sales.repository';
+import { createSalesReturnWithCreditNote } from '@/services/sales.service';
+
+export async function GET(request: NextRequest) {
+  try {
+    const ctx = await requireApiPermission('sales:view', request.headers.get('x-organization-id'));
+    const sp = request.nextUrl.searchParams;
+    const result = await listSalesReturns(ctx.supabase, {
+      organizationId: ctx.organization.id,
+      customerId: sp.get('customerId') ?? undefined,
+      page: Number(sp.get('page') ?? 1),
+      pageSize: Number(sp.get('pageSize') ?? 25),
+    });
+    return NextResponse.json(result);
+  } catch (error) {
+    return handleApiError(error);
+  }
+}
+
+export async function POST(request: NextRequest) {
+  try {
+    const ctx = await requireApiPermission('sales:manage', request.headers.get('x-organization-id'));
+    const body = await request.json();
+    const parsed = createSalesReturnSchema.parse(body);
+    const result = await createSalesReturnWithCreditNote(ctx.supabase, ctx.organization.id, parsed);
+    return NextResponse.json(result, { status: 201 });
+  } catch (error) {
+    return handleApiError(error);
+  }
+}

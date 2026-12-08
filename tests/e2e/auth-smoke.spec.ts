@@ -14,6 +14,11 @@ test.describe('BizFlow Auth & Protected Routes Smoke', () => {
     await page.goto('/overview');
     await expect(page).toHaveURL(/\/login/);
     await expect(page.getByRole('heading', { name: /Sign in to BizFlow/i })).toBeVisible();
+
+    for (const protectedRoute of ['/customers', '/sales/orders', '/sales/invoices', '/collections']) {
+      await page.goto(protectedRoute);
+      await expect(page).toHaveURL(/\/login/);
+    }
   });
 
   test('renders register and forgot-password pages cleanly', async ({ page }) => {
