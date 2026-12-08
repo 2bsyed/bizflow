@@ -10,8 +10,8 @@
 ## Milestone 2: Authentication, Tenancy & Database Foundation
 - [x] Supabase PostgreSQL schema migrations (55 tables, indexes, triggers, storage buckets) & RLS policies
 - [x] Transactional RPC foundation (`create_organization_with_owner`, `accept_organization_invitation`, `next_document_number`, `post_stock_movement`)
-- [ ] Auth flows (sign up, sign in, password reset, email verification, org onboarding & switching)
-- [ ] RBAC roles, permissions, team management & invitations
+- [x] Auth flows (sign up, sign in, sign out, password reset, email verification callback, org onboarding & switching)
+- [x] RBAC roles, permissions, team management, invitations & live cross-tenant RLS isolation verification
 
 ## Milestone 3: Master Data & Inventory
 - [ ] Products, categories, brands, multi-unit conversions
