@@ -8,6 +8,7 @@ import {
   CheckCircle2,
   CreditCard,
   Landmark,
+  Loader2,
   Plus,
   Search,
   Wallet,
@@ -232,13 +233,13 @@ export function CollectionsClient({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#111111]">
+          <h1 className="text-[28px] font-semibold tracking-tight text-on-surface leading-tight">
             Collections &amp; Payments
           </h1>
-          <p className="mt-1 text-sm text-[#737373]">
+          <p className="mt-1 text-[13px] text-secondary-text">
             Record customer receipts, allocate across invoices, and settle credit notes without duplicate revenue.
           </p>
         </div>
@@ -246,180 +247,187 @@ export function CollectionsClient({
           <button
             type="button"
             onClick={() => setShowRecordModal(true)}
-            className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#111111] px-4 text-sm font-medium text-white hover:bg-[#242424]"
+            className="inline-flex h-9 items-center gap-1.5 rounded bg-primary px-4 text-[13px] font-medium text-on-primary hover:bg-secondary whitespace-nowrap shrink-0"
           >
             <Plus className="h-4 w-4" />
-            Record Payment
+            <span>Record Payment</span>
           </button>
         )}
       </div>
 
       {/* KPI Strip */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-[#E5E5E5] bg-white p-5">
-          <div className="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-[#737373]">
-            <span>Today&apos;s Collections</span>
-            <CreditCard className="h-4 w-4 text-[#A0A0A0]" />
+      <section aria-label="Collections summary" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <article className="flex items-center justify-between rounded-md border border-outline bg-surface px-5 py-4">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-[12px] font-medium text-secondary-text">Today&apos;s Collections</h2>
+            <p className="text-[22px] font-semibold tabular-nums text-on-surface">
+              {formatBDT(stats.todayCollections)}
+            </p>
           </div>
-          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#111111]">
-            {formatBDT(stats.todayCollections)}
-          </p>
-        </div>
-        <div className="rounded-xl border border-[#E5E5E5] bg-white p-5">
-          <div className="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-[#737373]">
-            <span>Cash Collected (Today)</span>
-            <Banknote className="h-4 w-4 text-[#A0A0A0]" />
+          <CreditCard className="h-5 w-5 text-muted-text" />
+        </article>
+        <article className="flex items-center justify-between rounded-md border border-outline bg-surface px-5 py-4">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-[12px] font-medium text-secondary-text">Cash Collected (Today)</h2>
+            <p className="text-[22px] font-semibold tabular-nums text-on-surface">
+              {formatBDT(stats.cashCollected)}
+            </p>
           </div>
-          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#111111]">
-            {formatBDT(stats.cashCollected)}
-          </p>
-        </div>
-        <div className="rounded-xl border border-[#E5E5E5] bg-white p-5">
-          <div className="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-[#737373]">
-            <span>Bank / MFS (Today)</span>
-            <Landmark className="h-4 w-4 text-[#A0A0A0]" />
+          <Banknote className="h-5 w-5 text-muted-text" />
+        </article>
+        <article className="flex items-center justify-between rounded-md border border-outline bg-surface px-5 py-4">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-[12px] font-medium text-secondary-text">Bank / MFS (Today)</h2>
+            <p className="text-[22px] font-semibold tabular-nums text-on-surface">
+              {formatBDT(stats.bankAndMfsCollected)}
+            </p>
           </div>
-          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#111111]">
-            {formatBDT(stats.bankAndMfsCollected)}
-          </p>
-        </div>
-        <div className="rounded-xl border border-[#E5E5E5] bg-white p-5">
-          <div className="flex items-center justify-between text-xs font-medium uppercase tracking-wider text-[#737373]">
-            <span>Unallocated Payments</span>
-            <Wallet className="h-4 w-4 text-[#A0A0A0]" />
+          <Landmark className="h-5 w-5 text-muted-text" />
+        </article>
+        <article className="flex items-center justify-between rounded-md border border-outline bg-surface px-5 py-4">
+          <div className="flex flex-col gap-1">
+            <h2 className="text-[12px] font-medium text-secondary-text">Unallocated Payments</h2>
+            <p className={`text-[22px] font-semibold tabular-nums ${stats.totalUnallocated > 0 ? 'text-warning' : 'text-on-surface'}`}>
+              {formatBDT(stats.totalUnallocated)}
+            </p>
           </div>
-          <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-amber-700">
-            {formatBDT(stats.totalUnallocated)}
-          </p>
-        </div>
-      </div>
+          <Wallet className={`h-5 w-5 ${stats.totalUnallocated > 0 ? 'text-warning' : 'text-muted-text'}`} />
+        </article>
+      </section>
 
-      {/* Tabs */}
-      <div className="flex gap-6 border-b border-[#E5E5E5]">
-        <button
-          type="button"
-          onClick={() => setTab('payments')}
-          className={`border-b-2 pb-3 text-sm font-medium transition-colors ${
-            tab === 'payments'
-              ? 'border-[#111111] text-[#111111]'
-              : 'border-transparent text-[#737373] hover:text-[#111111]'
-          }`}
-        >
-          Customer Payments ({payments.length})
-        </button>
-        <button
-          type="button"
-          onClick={() => setTab('credits')}
-          className={`border-b-2 pb-3 text-sm font-medium transition-colors ${
-            tab === 'credits'
-              ? 'border-[#111111] text-[#111111]'
-              : 'border-transparent text-[#737373] hover:text-[#111111]'
-          }`}
-        >
-          Open Credit Notes ({openCreditNotes.length})
-        </button>
-      </div>
+      {/* Unified Tabs + Filter Bar + Table Card */}
+      <section className="overflow-hidden rounded-md border border-outline bg-surface flex flex-col">
+        <div className="px-5 pt-3 border-b border-outline flex items-center gap-6 overflow-x-auto">
+          <button
+            type="button"
+            onClick={() => setTab('payments')}
+            className={`border-b-2 pb-3 text-[13px] font-medium whitespace-nowrap transition-colors ${
+              tab === 'payments'
+                ? 'border-primary text-on-surface'
+                : 'border-transparent text-secondary-text hover:text-on-surface'
+            }`}
+          >
+            Customer Payments ({payments.length})
+          </button>
+          <button
+            type="button"
+            onClick={() => setTab('credits')}
+            className={`border-b-2 pb-3 text-[13px] font-medium whitespace-nowrap transition-colors ${
+              tab === 'credits'
+                ? 'border-primary text-on-surface'
+                : 'border-transparent text-secondary-text hover:text-on-surface'
+            }`}
+          >
+            Open Credit Notes ({openCreditNotes.length})
+          </button>
+        </div>
 
-      {tab === 'payments' ? (
-        <div className="space-y-4">
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A0A0A0]" />
-              <input
-                type="text"
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Search payment #, customer, or TrxID..."
-                className="h-9 w-full rounded-lg border border-[#E5E5E5] bg-white pl-9 pr-3 text-sm"
-              />
+        {tab === 'payments' ? (
+          <>
+            <div className="p-4 border-b border-outline bg-surface flex flex-col sm:flex-row sm:items-center gap-2.5">
+              <div className="relative flex-1 min-w-[200px]">
+                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-text" />
+                <input
+                  type="text"
+                  value={search}
+                  onChange={(e) => setSearch(e.target.value)}
+                  placeholder="Search payment #, customer, or TrxID..."
+                  className="h-9 w-full rounded border border-outline bg-surface pl-9 pr-3 text-[13px] text-on-surface placeholder:text-muted-text focus:border-primary focus:outline-none"
+                />
+              </div>
+              <select
+                value={methodFilter}
+                onChange={(e) => setMethodFilter(e.target.value)}
+                className="h-9 rounded border border-outline bg-surface px-3 text-[13px] text-on-surface focus:border-primary focus:outline-none"
+              >
+                <option value="ALL">All Methods</option>
+                <option value="CASH">Cash</option>
+                <option value="BANK_TRANSFER">Bank Transfer</option>
+                <option value="MFS">MFS</option>
+                <option value="CHEQUE">Cheque</option>
+              </select>
+              <label className="inline-flex h-9 items-center gap-2 rounded border border-outline bg-surface px-3 text-[12px] font-medium text-dark-charcoal whitespace-nowrap">
+                <input
+                  type="checkbox"
+                  checked={unallocatedOnly}
+                  onChange={(e) => setUnallocatedOnly(e.target.checked)}
+                />
+                <span>Unallocated Only</span>
+              </label>
             </div>
-            <select
-              value={methodFilter}
-              onChange={(e) => setMethodFilter(e.target.value)}
-              className="h-9 rounded-lg border border-[#E5E5E5] bg-white px-3 text-sm"
-            >
-              <option value="ALL">All Methods</option>
-              <option value="CASH">Cash</option>
-              <option value="BANK_TRANSFER">Bank Transfer</option>
-              <option value="MFS">MFS</option>
-              <option value="CHEQUE">Cheque</option>
-            </select>
-            <label className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#E5E5E5] bg-white px-3 text-xs font-medium text-[#242424]">
-              <input
-                type="checkbox"
-                checked={unallocatedOnly}
-                onChange={(e) => setUnallocatedOnly(e.target.checked)}
-              />
-              Unallocated Only
-            </label>
-          </div>
 
-          <div className="overflow-hidden rounded-xl border border-[#E5E5E5] bg-white">
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
-                <thead className="border-b border-[#E5E5E5] bg-[#F7F7F5] text-xs font-medium uppercase tracking-wider text-[#737373]">
+              <table className="w-full min-w-[840px] text-left border-collapse">
+                <thead className="border-b border-outline bg-surface-subtle">
                   <tr>
-                    <th className="px-4 py-3">Payment #</th>
-                    <th className="px-4 py-3">Customer</th>
-                    <th className="px-4 py-3">Date &amp; Method</th>
-                    <th className="px-4 py-3">Allocated Invoices</th>
-                    <th className="px-4 py-3 text-right">Amount</th>
-                    <th className="px-4 py-3 text-right">Unallocated</th>
-                    <th className="px-4 py-3 text-right">Action</th>
+                    <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Payment #</th>
+                    <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Customer</th>
+                    <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Date &amp; Method</th>
+                    <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Allocated Invoices</th>
+                    <th className="px-4 py-2.5 text-right text-[12px] font-medium text-secondary-text whitespace-nowrap">Amount</th>
+                    <th className="px-4 py-2.5 text-right text-[12px] font-medium text-secondary-text whitespace-nowrap">Unallocated</th>
+                    <th className="px-4 py-2.5 text-right text-[12px] font-medium text-secondary-text whitespace-nowrap">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E5E5E5]">
+                <tbody className="divide-y divide-outline">
                   {filteredPayments.length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="px-4 py-10 text-center text-sm text-[#737373]">
-                        No customer payments found.
+                      <td colSpan={7} className="px-4 py-12 text-center">
+                        <div className="flex flex-col items-center gap-2">
+                          <CreditCard className="h-5 w-5 text-muted-text" />
+                          <p className="text-[13px] font-medium text-on-surface">No customer payments found</p>
+                          <p className="text-[12px] text-secondary-text">
+                            Record incoming cash, MFS, or bank collections to reconcile customer dues.
+                          </p>
+                        </div>
                       </td>
                     </tr>
                   ) : (
                     filteredPayments.map((p) => {
                       const cust = unwrap(p.customers);
                       return (
-                        <tr key={p.id} className="hover:bg-[#F7F7F5]/60">
-                          <td className="px-4 py-3 font-mono text-xs font-semibold text-[#111111]">
+                        <tr key={p.id} className="hover:bg-surface-subtle/60">
+                          <td className="px-4 py-3 font-mono text-[12px] font-semibold text-on-surface whitespace-nowrap">
                             {p.payment_number}
                           </td>
-                          <td className="px-4 py-3">
+                          <td className="px-4 py-3 text-[13px]">
                             {cust ? (
-                              <Link href={`/customers/${cust.id}`} className="font-medium text-[#111111] hover:underline">
+                              <Link href={`/customers/${cust.id}`} className="font-medium text-on-surface hover:underline">
                                 {cust.name}
                               </Link>
                             ) : (
                               '—'
                             )}
                           </td>
-                          <td className="px-4 py-3 text-xs text-[#737373]">
+                          <td className="px-4 py-3 text-[12px] text-secondary-text whitespace-nowrap">
                             <div>{formatDate(p.payment_date)}</div>
                             <div>
                               {p.payment_method}
-                              {p.reference_number ? ` • ${p.reference_number}` : ''}
+                              {p.reference_number ? ` · ${p.reference_number}` : ''}
                             </div>
                           </td>
-                          <td className="px-4 py-3 text-xs text-[#242424]">
+                          <td className="px-4 py-3 text-[12px] text-dark-charcoal whitespace-nowrap">
                             {(p.payment_allocations ?? []).length === 0 ? (
-                              <span className="text-[#A0A0A0]">On account (unallocated)</span>
+                              <span className="text-muted-text">On account (unallocated)</span>
                             ) : (
                               (p.payment_allocations ?? []).map((a) => {
                                 const inv = unwrap(a.sales_invoices);
                                 return (
-                                  <div key={a.id} className="font-mono">
-                                    {inv?.invoice_number ?? 'Invoice'}: {formatBDT(a.amount)}
+                                  <div key={a.id} className="tabular-nums">
+                                    <span className="font-mono text-[11px]">{inv?.invoice_number ?? 'Invoice'}</span>:{' '}
+                                    {formatBDT(a.amount)}
                                   </div>
                                 );
                               })
                             )}
                           </td>
-                          <td className="px-4 py-3 text-right font-mono font-medium tabular-nums text-[#111111]">
+                          <td className="px-4 py-3 text-right text-[13px] font-medium tabular-nums text-on-surface whitespace-nowrap">
                             {formatBDT(p.amount)}
                           </td>
-                          <td className="px-4 py-3 text-right font-mono tabular-nums text-amber-700">
+                          <td className="px-4 py-3 text-right text-[13px] tabular-nums text-warning whitespace-nowrap">
                             {formatBDT(p.unallocated_amount)}
                           </td>
-                          <td className="px-4 py-3 text-right">
+                          <td className="px-4 py-3 text-right whitespace-nowrap">
                             {canRecord && Number(p.unallocated_amount) > 0 ? (
                               <button
                                 type="button"
@@ -427,14 +435,14 @@ export function CollectionsClient({
                                   setAllocatingPayment(p);
                                   setLateAllocMap({});
                                 }}
-                                className="rounded-md border border-[#E5E5E5] bg-white px-2.5 py-1 text-xs font-medium text-[#111111] hover:bg-[#F7F7F5]"
+                                className="h-7 rounded border border-outline bg-surface px-2.5 text-[12px] font-medium text-on-surface hover:bg-surface-subtle whitespace-nowrap"
                               >
                                 Allocate
                               </button>
                             ) : (
-                              <span className="inline-flex items-center gap-1 text-xs text-emerald-700">
+                              <span className="inline-flex items-center gap-1 text-[12px] text-success">
                                 <CheckCircle2 className="h-3.5 w-3.5" />
-                                Matched
+                                <span>Matched</span>
                               </span>
                             )}
                           </td>
@@ -445,90 +453,90 @@ export function CollectionsClient({
                 </tbody>
               </table>
             </div>
-          </div>
-        </div>
-      ) : (
-        <div className="overflow-hidden rounded-xl border border-[#E5E5E5] bg-white">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-[#E5E5E5] bg-[#F7F7F5] text-xs font-medium uppercase tracking-wider text-[#737373]">
-              <tr>
-                <th className="px-4 py-3">Credit Note #</th>
-                <th className="px-4 py-3">Customer</th>
-                <th className="px-4 py-3">Date</th>
-                <th className="px-4 py-3">Reason</th>
-                <th className="px-4 py-3 text-right">Remaining Credit</th>
-                <th className="px-4 py-3 text-right">Action</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E5E5E5]">
-              {openCreditNotes.length === 0 ? (
+          </>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full min-w-[740px] text-left border-collapse">
+              <thead className="border-b border-outline bg-surface-subtle">
                 <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-sm text-[#737373]">
-                    No open credit notes remaining.
-                  </td>
+                  <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Credit Note #</th>
+                  <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Customer</th>
+                  <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Date</th>
+                  <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Reason</th>
+                  <th className="px-4 py-2.5 text-right text-[12px] font-medium text-secondary-text whitespace-nowrap">Remaining Credit</th>
+                  <th className="px-4 py-2.5 text-right text-[12px] font-medium text-secondary-text whitespace-nowrap">Action</th>
                 </tr>
-              ) : (
-                openCreditNotes.map((cn) => {
-                  const cust = unwrap(cn.customers);
-                  const custInvs = openInvoices.filter((i) => i.customer_id === cn.customer_id);
-                  return (
-                    <tr key={cn.id}>
-                      <td className="px-4 py-3 font-mono text-xs font-semibold text-[#111111]">
-                        {cn.credit_note_number}
-                      </td>
-                      <td className="px-4 py-3 font-medium text-[#111111]">{cust?.name ?? 'Customer'}</td>
-                      <td className="px-4 py-3 text-xs text-[#737373]">{formatDate(cn.issue_date)}</td>
-                      <td className="px-4 py-3 text-xs text-[#737373]">{cn.reason || '—'}</td>
-                      <td className="px-4 py-3 text-right font-mono font-semibold tabular-nums text-[#111111]">
-                        {formatBDT(cn.remaining_amount)}
-                      </td>
-                      <td className="px-4 py-3 text-right">
-                        {canRecord && custInvs.length > 0 && (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              setApplyingCreditNote(cn);
-                              if (custInvs[0]) setCnInvoiceId(custInvs[0].id);
-                            }}
-                            className="rounded-md border border-[#E5E5E5] bg-white px-2.5 py-1 text-xs font-medium text-[#111111] hover:bg-[#F7F7F5]"
-                          >
-                            Apply to Invoice
-                          </button>
-                        )}
-                      </td>
-                    </tr>
-                  );
-                })
-              )}
-            </tbody>
-          </table>
-        </div>
-      )}
+              </thead>
+              <tbody className="divide-y divide-outline">
+                {openCreditNotes.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="px-4 py-12 text-center text-[13px] text-secondary-text">
+                      No open credit notes remaining.
+                    </td>
+                  </tr>
+                ) : (
+                  openCreditNotes.map((cn) => {
+                    const cust = unwrap(cn.customers);
+                    const custInvs = openInvoices.filter((i) => i.customer_id === cn.customer_id);
+                    return (
+                      <tr key={cn.id} className="hover:bg-surface-subtle/60">
+                        <td className="px-4 py-3 font-mono text-[12px] font-semibold text-on-surface whitespace-nowrap">
+                          {cn.credit_note_number}
+                        </td>
+                        <td className="px-4 py-3 text-[13px] font-medium text-on-surface">{cust?.name ?? 'Customer'}</td>
+                        <td className="px-4 py-3 text-[12px] text-secondary-text whitespace-nowrap">{formatDate(cn.issue_date)}</td>
+                        <td className="px-4 py-3 text-[12px] text-secondary-text">{cn.reason || '—'}</td>
+                        <td className="px-4 py-3 text-right text-[13px] font-semibold tabular-nums text-on-surface whitespace-nowrap">
+                          {formatBDT(cn.remaining_amount)}
+                        </td>
+                        <td className="px-4 py-3 text-right whitespace-nowrap">
+                          {canRecord && custInvs.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setApplyingCreditNote(cn);
+                                if (custInvs[0]) setCnInvoiceId(custInvs[0].id);
+                              }}
+                              className="h-7 rounded border border-outline bg-surface px-2.5 text-[12px] font-medium text-on-surface hover:bg-surface-subtle whitespace-nowrap"
+                            >
+                              Apply to Invoice
+                            </button>
+                          )}
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
 
       {/* Record Payment Modal */}
       {showRecordModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-xl border border-[#E5E5E5] bg-white p-6">
-            <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-4">
-              <h2 className="text-lg font-semibold text-[#111111]">Record Customer Payment</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-primary/40 p-4">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-md border border-outline bg-surface p-6">
+            <div className="flex items-center justify-between border-b border-outline pb-4">
+              <h2 className="text-[16px] font-semibold text-on-surface">Record Customer Payment</h2>
               <button
                 type="button"
                 onClick={() => setShowRecordModal(false)}
-                className="rounded-lg p-1 text-[#737373] hover:bg-[#F7F7F5]"
+                className="rounded p-1 text-secondary-text hover:bg-surface-subtle"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={handleRecordPayment} className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-medium text-[#242424]">Customer *</label>
+                <label className="block text-[12px] font-medium text-dark-charcoal">Customer *</label>
                 <select
                   value={customerId}
                   onChange={(e) => {
                     setCustomerId(e.target.value);
                     setAllocMap({});
                   }}
-                  className="mt-1 h-9 w-full rounded-lg border border-[#E5E5E5] bg-white px-3 text-sm"
+                  className="mt-1 h-9 w-full rounded border border-outline bg-surface px-3 text-[13px] focus:border-primary focus:outline-none"
                 >
                   {customers.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -539,7 +547,7 @@ export function CollectionsClient({
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#242424]">Amount (BDT) *</label>
+                  <label className="block text-[12px] font-medium text-dark-charcoal">Amount (BDT) *</label>
                   <input
                     type="number"
                     min="0.01"
@@ -548,15 +556,15 @@ export function CollectionsClient({
                     value={amount}
                     onChange={(e) => setAmount(e.target.value)}
                     placeholder="20000"
-                    className="mt-1 h-9 w-full rounded-lg border border-[#E5E5E5] px-3 text-sm font-mono"
+                    className="mt-1 h-9 w-full rounded border border-outline bg-surface px-3 text-[13px] tabular-nums focus:border-primary focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#242424]">Method</label>
+                  <label className="block text-[12px] font-medium text-dark-charcoal">Method</label>
                   <select
                     value={paymentMethod}
                     onChange={(e) => setPaymentMethod(e.target.value as typeof paymentMethod)}
-                    className="mt-1 h-9 w-full rounded-lg border border-[#E5E5E5] bg-white px-3 text-sm"
+                    className="mt-1 h-9 w-full rounded border border-outline bg-surface px-3 text-[13px] focus:border-primary focus:outline-none"
                   >
                     <option value="CASH">Cash</option>
                     <option value="BANK_TRANSFER">Bank Transfer</option>
@@ -567,27 +575,27 @@ export function CollectionsClient({
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#242424]">Reference / TrxID</label>
+                  <label className="block text-[12px] font-medium text-dark-charcoal">Reference / TrxID</label>
                   <input
                     value={referenceNumber}
                     onChange={(e) => setReferenceNumber(e.target.value)}
-                    className="mt-1 h-9 w-full rounded-lg border border-[#E5E5E5] px-3 text-sm"
+                    className="mt-1 h-9 w-full rounded border border-outline bg-surface px-3 font-mono text-[13px] focus:border-primary focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#242424]">Collected By</label>
+                  <label className="block text-[12px] font-medium text-dark-charcoal">Collected By</label>
                   <input
                     value={collectorName}
                     onChange={(e) => setCollectorName(e.target.value)}
                     placeholder="Sales Rep name"
-                    className="mt-1 h-9 w-full rounded-lg border border-[#E5E5E5] px-3 text-sm"
+                    className="mt-1 h-9 w-full rounded border border-outline bg-surface px-3 text-[13px] focus:border-primary focus:outline-none"
                   />
                 </div>
               </div>
 
               {customerOpenInvoices.length > 0 && (
                 <div className="space-y-2">
-                  <div className="text-xs font-medium text-[#242424]">
+                  <div className="text-[12px] font-medium text-dark-charcoal">
                     Allocate to Open Invoices (leave 0 to hold unallocated)
                   </div>
                   {customerOpenInvoices.map((inv) => {
@@ -595,11 +603,11 @@ export function CollectionsClient({
                     return (
                       <div
                         key={inv.id}
-                        className="flex items-center justify-between rounded-lg border border-[#E5E5E5] px-3 py-2 text-xs"
+                        className="flex items-center justify-between rounded border border-outline px-3 py-2 text-[12px]"
                       >
                         <div>
-                          <div className="font-mono font-semibold text-[#111111]">{inv.invoice_number}</div>
-                          <div className="text-[#737373]">Remaining: {formatBDT(rem)}</div>
+                          <div className="font-mono font-semibold text-on-surface">{inv.invoice_number}</div>
+                          <div className="text-secondary-text tabular-nums">Remaining: {formatBDT(rem)}</div>
                         </div>
                         <input
                           type="number"
@@ -609,7 +617,7 @@ export function CollectionsClient({
                           value={allocMap[inv.id] ?? ''}
                           onChange={(e) => setAllocMap({ ...allocMap, [inv.id]: e.target.value })}
                           placeholder="0.00"
-                          className="h-8 w-28 rounded border border-[#E5E5E5] px-2 text-right font-mono"
+                          className="h-8 w-28 rounded border border-outline bg-surface px-2 text-right tabular-nums focus:border-primary focus:outline-none"
                         />
                       </div>
                     );
@@ -617,20 +625,21 @@ export function CollectionsClient({
                 </div>
               )}
 
-              <div className="flex justify-end gap-2 border-t border-[#E5E5E5] pt-4">
+              <div className="flex justify-end gap-2 border-t border-outline pt-4">
                 <button
                   type="button"
                   onClick={() => setShowRecordModal(false)}
-                  className="h-9 rounded-lg border border-[#E5E5E5] px-4 text-sm font-medium text-[#242424]"
+                  className="h-9 rounded border border-outline bg-surface px-4 text-[13px] font-medium text-dark-charcoal hover:bg-surface-subtle whitespace-nowrap"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="h-9 rounded-lg bg-[#111111] px-4 text-sm font-medium text-white hover:bg-[#242424]"
+                  className="h-9 rounded bg-primary px-4 text-[13px] font-medium text-on-primary hover:bg-secondary inline-flex items-center gap-1.5 disabled:opacity-50 whitespace-nowrap"
                 >
-                  {submitting ? 'Recording...' : 'Record Payment'}
+                  {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  <span>{submitting ? 'Recording...' : 'Record Payment'}</span>
                 </button>
               </div>
             </form>
@@ -640,24 +649,24 @@ export function CollectionsClient({
 
       {/* Allocate Unallocated Payment Modal */}
       {allocatingPayment && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-xl border border-[#E5E5E5] bg-white p-6">
-            <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-4">
-              <h2 className="text-lg font-semibold text-[#111111]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-primary/40 p-4">
+          <div className="w-full max-w-md rounded-md border border-outline bg-surface p-6">
+            <div className="flex items-center justify-between border-b border-outline pb-4">
+              <h2 className="text-[16px] font-semibold text-on-surface">
                 Allocate {allocatingPayment.payment_number}
               </h2>
               <button
                 type="button"
                 onClick={() => setAllocatingPayment(null)}
-                className="rounded-lg p-1 text-[#737373] hover:bg-[#F7F7F5]"
+                className="rounded p-1 text-secondary-text hover:bg-surface-subtle"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={handleAllocateExisting} className="mt-4 space-y-3">
-              <div className="rounded-lg border border-[#E5E5E5] bg-[#F7F7F5] px-3 py-2 text-xs">
+              <div className="rounded border border-outline bg-surface-subtle px-3 py-2 text-[12px] tabular-nums">
                 Available Unallocated Credit:{' '}
-                <strong className="font-mono">{formatBDT(allocatingPayment.unallocated_amount)}</strong>
+                <strong>{formatBDT(allocatingPayment.unallocated_amount)}</strong>
               </div>
               {openInvoices
                 .filter((i) => i.customer_id === allocatingPayment.customer_id)
@@ -666,11 +675,11 @@ export function CollectionsClient({
                   return (
                     <div
                       key={inv.id}
-                      className="flex items-center justify-between rounded-lg border border-[#E5E5E5] px-3 py-2 text-xs"
+                      className="flex items-center justify-between rounded border border-outline px-3 py-2 text-[12px]"
                     >
                       <div>
-                        <div className="font-mono font-semibold text-[#111111]">{inv.invoice_number}</div>
-                        <div className="text-[#737373]">Due: {formatBDT(rem)}</div>
+                        <div className="font-mono font-semibold text-on-surface">{inv.invoice_number}</div>
+                        <div className="text-secondary-text tabular-nums">Due: {formatBDT(rem)}</div>
                       </div>
                       <input
                         type="number"
@@ -680,25 +689,26 @@ export function CollectionsClient({
                         value={lateAllocMap[inv.id] ?? ''}
                         onChange={(e) => setLateAllocMap({ ...lateAllocMap, [inv.id]: e.target.value })}
                         placeholder="0.00"
-                        className="h-8 w-28 rounded border border-[#E5E5E5] px-2 text-right font-mono"
+                        className="h-8 w-28 rounded border border-outline bg-surface px-2 text-right tabular-nums focus:border-primary focus:outline-none"
                       />
                     </div>
                   );
                 })}
-              <div className="flex justify-end gap-2 border-t border-[#E5E5E5] pt-4">
+              <div className="flex justify-end gap-2 border-t border-outline pt-4">
                 <button
                   type="button"
                   onClick={() => setAllocatingPayment(null)}
-                  className="h-9 rounded-lg border border-[#E5E5E5] px-4 text-sm font-medium text-[#242424]"
+                  className="h-9 rounded border border-outline bg-surface px-4 text-[13px] font-medium text-dark-charcoal hover:bg-surface-subtle whitespace-nowrap"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="h-9 rounded-lg bg-[#111111] px-4 text-sm font-medium text-white hover:bg-[#242424]"
+                  className="h-9 rounded bg-primary px-4 text-[13px] font-medium text-on-primary hover:bg-secondary inline-flex items-center gap-1.5 disabled:opacity-50 whitespace-nowrap"
                 >
-                  {submitting ? 'Allocating...' : 'Apply Allocations'}
+                  {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  <span>{submitting ? 'Allocating...' : 'Apply Allocations'}</span>
                 </button>
               </div>
             </form>
@@ -708,30 +718,30 @@ export function CollectionsClient({
 
       {/* Apply Credit Note Modal */}
       {applyingCreditNote && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-xl border border-[#E5E5E5] bg-white p-6">
-            <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-4">
-              <h2 className="text-lg font-semibold text-[#111111]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-primary/40 p-4">
+          <div className="w-full max-w-md rounded-md border border-outline bg-surface p-6">
+            <div className="flex items-center justify-between border-b border-outline pb-4">
+              <h2 className="text-[16px] font-semibold text-on-surface">
                 Apply {applyingCreditNote.credit_note_number}
               </h2>
               <button
                 type="button"
                 onClick={() => setApplyingCreditNote(null)}
-                className="rounded-lg p-1 text-[#737373] hover:bg-[#F7F7F5]"
+                className="rounded p-1 text-secondary-text hover:bg-surface-subtle"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={handleApplyCreditNote} className="mt-4 space-y-4">
-              <div className="rounded-lg border border-[#E5E5E5] bg-[#F7F7F5] px-3 py-2 text-xs">
-                Credit Remaining: <strong className="font-mono">{formatBDT(applyingCreditNote.remaining_amount)}</strong>
+              <div className="rounded border border-outline bg-surface-subtle px-3 py-2 text-[12px] tabular-nums">
+                Credit Remaining: <strong>{formatBDT(applyingCreditNote.remaining_amount)}</strong>
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#242424]">Select Open Invoice</label>
+                <label className="block text-[12px] font-medium text-dark-charcoal">Select Open Invoice</label>
                 <select
                   value={cnInvoiceId}
                   onChange={(e) => setCnInvoiceId(e.target.value)}
-                  className="mt-1 h-9 w-full rounded-lg border border-[#E5E5E5] bg-white px-3 text-sm"
+                  className="mt-1 h-9 w-full rounded border border-outline bg-surface px-3 text-[13px] focus:border-primary focus:outline-none"
                 >
                   {openInvoices
                     .filter((i) => i.customer_id === applyingCreditNote.customer_id)
@@ -745,20 +755,21 @@ export function CollectionsClient({
                     })}
                 </select>
               </div>
-              <div className="flex justify-end gap-2 border-t border-[#E5E5E5] pt-4">
+              <div className="flex justify-end gap-2 border-t border-outline pt-4">
                 <button
                   type="button"
                   onClick={() => setApplyingCreditNote(null)}
-                  className="h-9 rounded-lg border border-[#E5E5E5] px-4 text-sm font-medium text-[#242424]"
+                  className="h-9 rounded border border-outline bg-surface px-4 text-[13px] font-medium text-dark-charcoal hover:bg-surface-subtle whitespace-nowrap"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="h-9 rounded-lg bg-[#111111] px-4 text-sm font-medium text-white hover:bg-[#242424]"
+                  className="h-9 rounded bg-primary px-4 text-[13px] font-medium text-on-primary hover:bg-secondary inline-flex items-center gap-1.5 disabled:opacity-50 whitespace-nowrap"
                 >
-                  {submitting ? 'Applying...' : 'Apply Credit'}
+                  {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  <span>{submitting ? 'Applying...' : 'Apply Credit'}</span>
                 </button>
               </div>
             </form>

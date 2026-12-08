@@ -3,7 +3,7 @@
 import { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { Plus, RotateCcw, X } from 'lucide-react';
+import { Loader2, Plus, RotateCcw, X } from 'lucide-react';
 import { formatBDT, formatDate } from '@/lib/utils/format';
 import { useToast } from '@/components/shared/ToastProvider';
 import { SalesSubnav } from '@/features/sales/SalesSubnav';
@@ -126,11 +126,13 @@ export function SalesReturnsClient({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#111111]">Sales Returns &amp; Credit Notes</h1>
-          <p className="mt-1 text-sm text-[#737373]">
+          <h1 className="text-[28px] font-semibold tracking-tight text-on-surface leading-tight">
+            Sales Returns
+          </h1>
+          <p className="mt-1 text-[13px] text-secondary-text">
             Restock saleable returns or write off damaged goods while issuing audited customer credit notes.
           </p>
         </div>
@@ -138,35 +140,40 @@ export function SalesReturnsClient({
           <button
             type="button"
             onClick={() => setShowModal(true)}
-            className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#111111] px-4 text-sm font-medium text-white hover:bg-[#242424]"
+            className="inline-flex h-9 items-center gap-1.5 rounded bg-primary px-4 text-[13px] font-medium text-on-primary hover:bg-secondary whitespace-nowrap shrink-0"
           >
             <Plus className="h-4 w-4" />
-            Record Return
+            <span>Record Return</span>
           </button>
         )}
       </div>
 
       <SalesSubnav active="returns" stats={stats} />
 
-      <div className="overflow-hidden rounded-xl border border-[#E5E5E5] bg-white">
+      <section className="overflow-hidden rounded-md border border-outline bg-surface">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-[#E5E5E5] bg-[#F7F7F5] text-xs font-medium uppercase tracking-wider text-[#737373]">
+          <table className="w-full min-w-[780px] text-left border-collapse">
+            <thead className="border-b border-outline bg-surface-subtle">
               <tr>
-                <th className="px-4 py-3">Return #</th>
-                <th className="px-4 py-3">Customer</th>
-                <th className="px-4 py-3">Credit Note</th>
-                <th className="px-4 py-3">Date</th>
-                <th className="px-4 py-3">Reason</th>
-                <th className="px-4 py-3 text-right">Amount</th>
+                <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Return #</th>
+                <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Customer</th>
+                <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Credit Note</th>
+                <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Date</th>
+                <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Reason</th>
+                <th className="px-4 py-2.5 text-right text-[12px] font-medium text-secondary-text whitespace-nowrap">Amount</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E5E5]">
+            <tbody className="divide-y divide-outline">
               {returns.length === 0 ? (
                 <tr>
-                  <td colSpan={6} className="px-4 py-10 text-center text-sm text-[#737373]">
-                    <RotateCcw className="mx-auto mb-2 h-5 w-5 text-[#A0A0A0]" />
-                    No sales returns recorded yet.
+                  <td colSpan={6} className="px-4 py-12 text-center">
+                    <div className="flex flex-col items-center gap-2">
+                      <RotateCcw className="h-5 w-5 text-muted-text" />
+                      <p className="text-[13px] font-medium text-on-surface">No sales returns recorded</p>
+                      <p className="text-[12px] text-secondary-text">
+                        Returned goods generate an audited inventory movement and customer credit note.
+                      </p>
+                    </div>
                   </td>
                 </tr>
               ) : (
@@ -174,25 +181,27 @@ export function SalesReturnsClient({
                   const cust = unwrap(ret.customers);
                   const cn = ret.credit_notes?.[0];
                   return (
-                    <tr key={ret.id} className="hover:bg-[#F7F7F5]/60">
-                      <td className="px-4 py-3 font-mono text-xs font-semibold text-[#111111]">
+                    <tr key={ret.id} className="hover:bg-surface-subtle/60">
+                      <td className="px-4 py-3 font-mono text-[12px] font-semibold text-on-surface whitespace-nowrap">
                         {ret.return_number}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3 text-[13px]">
                         {cust ? (
-                          <Link href={`/customers/${cust.id}`} className="font-medium text-[#111111] hover:underline">
+                          <Link href={`/customers/${cust.id}`} className="font-medium text-on-surface hover:underline">
                             {cust.name}
                           </Link>
                         ) : (
                           '—'
                         )}
                       </td>
-                      <td className="px-4 py-3 font-mono text-xs text-[#242424]">
+                      <td className="px-4 py-3 font-mono text-[12px] text-dark-charcoal whitespace-nowrap">
                         {cn ? `${cn.credit_note_number} (${cn.status})` : '—'}
                       </td>
-                      <td className="px-4 py-3 text-xs text-[#737373]">{formatDate(ret.return_date)}</td>
-                      <td className="px-4 py-3 text-xs text-[#737373]">{ret.reason || '—'}</td>
-                      <td className="px-4 py-3 text-right font-mono font-medium tabular-nums text-[#111111]">
+                      <td className="px-4 py-3 text-[12px] text-secondary-text whitespace-nowrap">
+                        {formatDate(ret.return_date)}
+                      </td>
+                      <td className="px-4 py-3 text-[12px] text-secondary-text">{ret.reason || '—'}</td>
+                      <td className="px-4 py-3 text-right text-[13px] font-medium tabular-nums text-on-surface whitespace-nowrap">
                         {formatBDT(ret.total_amount)}
                       </td>
                     </tr>
@@ -202,28 +211,28 @@ export function SalesReturnsClient({
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
 
       {showModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-xl border border-[#E5E5E5] bg-white p-6">
-            <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-4">
-              <h2 className="text-lg font-semibold text-[#111111]">Record Sales Return</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-primary/40 p-4">
+          <div className="w-full max-w-md rounded-md border border-outline bg-surface p-6">
+            <div className="flex items-center justify-between border-b border-outline pb-4">
+              <h2 className="text-[16px] font-semibold text-on-surface">Record Sales Return</h2>
               <button
                 type="button"
                 onClick={() => setShowModal(false)}
-                className="rounded-lg p-1 text-[#737373] hover:bg-[#F7F7F5]"
+                className="rounded p-1 text-secondary-text hover:bg-surface-subtle"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={handleCreateReturn} className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-medium text-[#242424]">Customer</label>
+                <label className="block text-[12px] font-medium text-dark-charcoal">Customer</label>
                 <select
                   value={customerId}
                   onChange={(e) => setCustomerId(e.target.value)}
-                  className="mt-1 h-9 w-full rounded-lg border border-[#E5E5E5] bg-white px-3 text-sm"
+                  className="mt-1 h-9 w-full rounded border border-outline bg-surface px-3 text-[13px] focus:border-primary focus:outline-none"
                 >
                   {customers.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -233,11 +242,11 @@ export function SalesReturnsClient({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#242424]">Return to Warehouse</label>
+                <label className="block text-[12px] font-medium text-dark-charcoal">Return to Warehouse</label>
                 <select
                   value={warehouseId}
                   onChange={(e) => setWarehouseId(e.target.value)}
-                  className="mt-1 h-9 w-full rounded-lg border border-[#E5E5E5] bg-white px-3 text-sm"
+                  className="mt-1 h-9 w-full rounded border border-outline bg-surface px-3 text-[13px] focus:border-primary focus:outline-none"
                 >
                   {warehouses.map((w) => (
                     <option key={w.id} value={w.id}>
@@ -247,7 +256,7 @@ export function SalesReturnsClient({
                 </select>
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#242424]">Product</label>
+                <label className="block text-[12px] font-medium text-dark-charcoal">Product</label>
                 <select
                   value={productId}
                   onChange={(e) => {
@@ -255,7 +264,7 @@ export function SalesReturnsClient({
                     setProductId(e.target.value);
                     if (nextP) setUnitId(nextP.base_unit_id);
                   }}
-                  className="mt-1 h-9 w-full rounded-lg border border-[#E5E5E5] bg-white px-3 text-sm"
+                  className="mt-1 h-9 w-full rounded border border-outline bg-surface px-3 text-[13px] focus:border-primary focus:outline-none"
                 >
                   {products.map((p) => (
                     <option key={p.id} value={p.id}>
@@ -266,11 +275,11 @@ export function SalesReturnsClient({
               </div>
               <div className="grid grid-cols-3 gap-2">
                 <div>
-                  <label className="block text-xs font-medium text-[#242424]">Unit</label>
+                  <label className="block text-[12px] font-medium text-dark-charcoal">Unit</label>
                   <select
                     value={unitId}
                     onChange={(e) => setUnitId(e.target.value)}
-                    className="mt-1 h-9 w-full rounded-lg border border-[#E5E5E5] bg-white px-2 text-xs"
+                    className="mt-1 h-9 w-full rounded border border-outline bg-surface px-2 text-[12px] focus:border-primary focus:outline-none"
                   >
                     {unitOptions.map((u) => (
                       <option key={u.id} value={u.id}>
@@ -280,22 +289,22 @@ export function SalesReturnsClient({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#242424]">Qty</label>
+                  <label className="block text-[12px] font-medium text-dark-charcoal">Qty</label>
                   <input
                     type="number"
                     min="0.01"
                     step="0.01"
                     value={quantity}
                     onChange={(e) => setQuantity(e.target.value)}
-                    className="mt-1 h-9 w-full rounded-lg border border-[#E5E5E5] px-2 text-xs font-mono"
+                    className="mt-1 h-9 w-full rounded border border-outline bg-surface px-2 text-[12px] tabular-nums focus:border-primary focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#242424]">Condition</label>
+                  <label className="block text-[12px] font-medium text-dark-charcoal">Condition</label>
                   <select
                     value={condition}
                     onChange={(e) => setCondition(e.target.value as typeof condition)}
-                    className="mt-1 h-9 w-full rounded-lg border border-[#E5E5E5] bg-white px-2 text-xs"
+                    className="mt-1 h-9 w-full rounded border border-outline bg-surface px-2 text-[12px] focus:border-primary focus:outline-none"
                   >
                     <option value="SALEABLE">Saleable</option>
                     <option value="DAMAGED">Damaged</option>
@@ -304,27 +313,28 @@ export function SalesReturnsClient({
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-medium text-[#242424]">Reason</label>
+                <label className="block text-[12px] font-medium text-dark-charcoal">Reason</label>
                 <input
                   value={reason}
                   onChange={(e) => setReason(e.target.value)}
-                  className="mt-1 h-9 w-full rounded-lg border border-[#E5E5E5] px-3 text-sm"
+                  className="mt-1 h-9 w-full rounded border border-outline bg-surface px-3 text-[13px] focus:border-primary focus:outline-none"
                 />
               </div>
-              <div className="flex justify-end gap-2 border-t border-[#E5E5E5] pt-4">
+              <div className="flex justify-end gap-2 border-t border-outline pt-4">
                 <button
                   type="button"
                   onClick={() => setShowModal(false)}
-                  className="h-9 rounded-lg border border-[#E5E5E5] px-4 text-sm font-medium text-[#242424]"
+                  className="h-9 rounded border border-outline bg-surface px-4 text-[13px] font-medium text-dark-charcoal hover:bg-surface-subtle whitespace-nowrap"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="h-9 rounded-lg bg-[#111111] px-4 text-sm font-medium text-white hover:bg-[#242424]"
+                  className="h-9 rounded bg-primary px-4 text-[13px] font-medium text-on-primary hover:bg-secondary inline-flex items-center gap-1.5 disabled:opacity-50 whitespace-nowrap"
                 >
-                  {submitting ? 'Saving...' : 'Record Return'}
+                  {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  <span>{submitting ? 'Saving...' : 'Record Return'}</span>
                 </button>
               </div>
             </form>

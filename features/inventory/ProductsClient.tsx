@@ -193,11 +193,11 @@ export function ProductsClient({
             SKU catalog, packaging unit conversions, pricing, and batch tracking configuration ({total} total).
           </p>
         </div>
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => setShowMetaModal('category')}
-            className="h-9 px-3.5 rounded border border-outline bg-surface hover:bg-surface-subtle text-[13px] font-medium text-on-surface inline-flex items-center gap-1.5"
+            className="h-9 px-3.5 rounded border border-outline bg-surface hover:bg-surface-subtle text-[13px] font-medium text-on-surface inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             <Tag className="w-4 h-4 text-secondary-text" />
             <span>Add Category</span>
@@ -205,7 +205,7 @@ export function ProductsClient({
           <button
             type="button"
             onClick={() => setShowMetaModal('brand')}
-            className="h-9 px-3.5 rounded border border-outline bg-surface hover:bg-surface-subtle text-[13px] font-medium text-on-surface inline-flex items-center gap-1.5"
+            className="h-9 px-3.5 rounded border border-outline bg-surface hover:bg-surface-subtle text-[13px] font-medium text-on-surface inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             <Tag className="w-4 h-4 text-secondary-text" />
             <span>Add Brand</span>
@@ -213,7 +213,7 @@ export function ProductsClient({
           <button
             type="button"
             onClick={() => setShowProductModal(true)}
-            className="h-9 px-4 rounded bg-primary hover:bg-secondary text-on-primary text-[13px] font-medium inline-flex items-center gap-1.5"
+            className="h-9 px-4 rounded bg-primary hover:bg-secondary text-on-primary text-[13px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span>Add Product</span>

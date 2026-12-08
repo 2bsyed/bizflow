@@ -110,12 +110,12 @@ export function StockOverviewClient({
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 shrink-0">
           <button
             type="button"
             onClick={() => openModal('RECEIVE')}
             disabled={rows.length === 0}
-            className="h-9 px-3.5 rounded border border-outline bg-surface hover:bg-surface-subtle text-[13px] font-medium text-on-surface inline-flex items-center gap-1.5 disabled:opacity-50"
+            className="h-9 px-3 rounded border border-outline bg-surface hover:bg-surface-subtle text-[13px] font-medium text-on-surface inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-50"
           >
             <ArrowDownToLine className="w-4 h-4 text-secondary-text" />
             <span>Receive Stock</span>
@@ -124,7 +124,7 @@ export function StockOverviewClient({
             type="button"
             onClick={() => openModal('DISPATCH')}
             disabled={rows.length === 0}
-            className="h-9 px-3.5 rounded border border-outline bg-surface hover:bg-surface-subtle text-[13px] font-medium text-on-surface inline-flex items-center gap-1.5 disabled:opacity-50"
+            className="h-9 px-3 rounded border border-outline bg-surface hover:bg-surface-subtle text-[13px] font-medium text-on-surface inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-50"
           >
             <ArrowUpFromLine className="w-4 h-4 text-secondary-text" />
             <span>Dispatch Stock</span>
@@ -133,14 +133,14 @@ export function StockOverviewClient({
             type="button"
             onClick={() => openModal('ADJUST')}
             disabled={rows.length === 0}
-            className="h-9 px-3.5 rounded border border-outline bg-surface hover:bg-surface-subtle text-[13px] font-medium text-on-surface inline-flex items-center gap-1.5 disabled:opacity-50"
+            className="h-9 px-3 rounded border border-outline bg-surface hover:bg-surface-subtle text-[13px] font-medium text-on-surface inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-50"
           >
             <SlidersHorizontal className="w-4 h-4 text-secondary-text" />
             <span>Adjust / Transfer</span>
           </button>
           <Link
             href="/inventory/products?new=1"
-            className="h-9 px-4 rounded bg-primary hover:bg-secondary text-on-primary text-[13px] font-medium inline-flex items-center gap-1.5"
+            className="h-9 px-3.5 rounded bg-primary hover:bg-secondary text-on-primary text-[13px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span>Add Product</span>

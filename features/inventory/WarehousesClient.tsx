@@ -75,12 +75,12 @@ export function WarehousesClient({
             Manage distributor depots, stock valuation by location, and inter-warehouse transfers.
           </p>
         </div>
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 shrink-0">
           <button
             type="button"
             disabled={warehouses.length < 2 || products.length === 0}
             onClick={() => setShowTransferModal(true)}
-            className="h-9 px-3.5 rounded border border-outline bg-surface hover:bg-surface-subtle text-[13px] font-medium inline-flex items-center gap-1.5 disabled:opacity-50"
+            className="h-9 px-3.5 rounded border border-outline bg-surface hover:bg-surface-subtle text-[13px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0 disabled:opacity-50"
           >
             <ArrowLeftRight className="w-4 h-4 text-secondary-text" />
             <span>Transfer Stock</span>
@@ -88,7 +88,7 @@ export function WarehousesClient({
           <button
             type="button"
             onClick={() => setShowAddModal(true)}
-            className="h-9 px-4 rounded bg-primary hover:bg-secondary text-on-primary text-[13px] font-medium inline-flex items-center gap-1.5"
+            className="h-9 px-4 rounded bg-primary hover:bg-secondary text-on-primary text-[13px] font-medium inline-flex items-center gap-1.5 whitespace-nowrap shrink-0"
           >
             <Plus className="w-4 h-4" />
             <span>Add Warehouse</span>

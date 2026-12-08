@@ -3,7 +3,7 @@
 import { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { FileText, Plus, Search, ShieldAlert, Trash2, X } from 'lucide-react';
+import { FileText, Loader2, Plus, Search, ShieldAlert, Trash2, X } from 'lucide-react';
 import { formatBDT, formatDate } from '@/lib/utils/format';
 import { evaluateCreditLimit } from '@/lib/utils/receivables';
 import { useToast } from '@/components/shared/ToastProvider';
@@ -213,11 +213,13 @@ export function SalesInvoicesClient({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#111111]">Sales Invoices</h1>
-          <p className="mt-1 text-sm text-[#737373]">
+          <h1 className="text-[28px] font-semibold tracking-tight text-on-surface leading-tight">
+            Sales Invoices
+          </h1>
+          <p className="mt-1 text-[13px] text-secondary-text">
             Track posted invoices, due dates, collections status, and delivery fulfillment.
           </p>
         </div>
@@ -225,58 +227,64 @@ export function SalesInvoicesClient({
           <button
             type="button"
             onClick={() => setShowCreateModal(true)}
-            className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#111111] px-4 text-sm font-medium text-white hover:bg-[#242424]"
+            className="inline-flex h-9 items-center gap-1.5 rounded bg-primary px-4 text-[13px] font-medium text-on-primary hover:bg-secondary whitespace-nowrap shrink-0"
           >
             <Plus className="h-4 w-4" />
-            Direct Invoice
+            <span>Direct Invoice</span>
           </button>
         )}
       </div>
 
       <SalesSubnav active="invoices" stats={stats} />
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A0A0A0]" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search invoice # or customer..."
-            className="h-9 w-full rounded-lg border border-[#E5E5E5] bg-white pl-9 pr-3 text-sm"
-          />
+      <section className="overflow-hidden rounded-md border border-outline bg-surface flex flex-col">
+        <div className="p-4 border-b border-outline bg-surface flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <div className="relative flex-1 min-w-[200px]">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-text" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search invoice # or customer..."
+              className="h-9 w-full rounded border border-outline bg-surface pl-9 pr-3 text-[13px] text-on-surface placeholder:text-muted-text focus:border-primary focus:outline-none"
+            />
+          </div>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="h-9 rounded border border-outline bg-surface px-3 text-[13px] text-on-surface focus:border-primary focus:outline-none"
+          >
+            <option value="ALL">All Statuses</option>
+            <option value="POSTED">Posted (Unpaid)</option>
+            <option value="PARTIALLY_PAID">Partially Paid</option>
+            <option value="PAID">Paid</option>
+          </select>
         </div>
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-9 rounded-lg border border-[#E5E5E5] bg-white px-3 text-sm"
-        >
-          <option value="ALL">All Statuses</option>
-          <option value="POSTED">Posted (Unpaid)</option>
-          <option value="PARTIALLY_PAID">Partially Paid</option>
-          <option value="PAID">Paid</option>
-        </select>
-      </div>
 
-      <div className="overflow-hidden rounded-xl border border-[#E5E5E5] bg-white">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-[#E5E5E5] bg-[#F7F7F5] text-xs font-medium uppercase tracking-wider text-[#737373]">
+          <table className="w-full min-w-[800px] text-left border-collapse">
+            <thead className="border-b border-outline bg-surface-subtle">
               <tr>
-                <th className="px-4 py-3">Invoice #</th>
-                <th className="px-4 py-3">Customer</th>
-                <th className="px-4 py-3">Date / Due</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Total</th>
-                <th className="px-4 py-3 text-right">Paid</th>
-                <th className="px-4 py-3 text-right">Balance Due</th>
+                <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Invoice #</th>
+                <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Customer</th>
+                <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Date / Due</th>
+                <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Status</th>
+                <th className="px-4 py-2.5 text-right text-[12px] font-medium text-secondary-text whitespace-nowrap">Total</th>
+                <th className="px-4 py-2.5 text-right text-[12px] font-medium text-secondary-text whitespace-nowrap">Paid</th>
+                <th className="px-4 py-2.5 text-right text-[12px] font-medium text-secondary-text whitespace-nowrap">Balance Due</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E5E5]">
+            <tbody className="divide-y divide-outline">
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-10 text-center text-sm text-[#737373]">
-                    No invoices found.
+                  <td colSpan={7} className="px-4 py-12 text-center">
+                    <div className="flex flex-col items-center gap-2">
+                      <FileText className="h-5 w-5 text-muted-text" />
+                      <p className="text-[13px] font-medium text-on-surface">No invoices found</p>
+                      <p className="text-[12px] text-secondary-text">
+                        Generate an invoice from a confirmed sales order or post a direct invoice.
+                      </p>
+                    </div>
                   </td>
                 </tr>
               ) : (
@@ -285,50 +293,50 @@ export function SalesInvoicesClient({
                   const so = unwrap(inv.sales_orders);
                   const balance = Math.max(0, Number(inv.total_amount) - Number(inv.paid_amount));
                   return (
-                    <tr key={inv.id} className="hover:bg-[#F7F7F5]/60">
-                      <td className="px-4 py-3">
+                    <tr key={inv.id} className="hover:bg-surface-subtle/60">
+                      <td className="px-4 py-3 whitespace-nowrap">
                         <Link
                           href={`/sales/invoices/${inv.id}`}
-                          className="inline-flex items-center gap-1.5 font-mono text-xs font-semibold text-[#111111] hover:underline"
+                          className="inline-flex items-center gap-1.5 font-mono text-[12px] font-semibold text-on-surface hover:underline"
                         >
-                          <FileText className="h-3.5 w-3.5 text-[#737373]" />
-                          {inv.invoice_number}
+                          <FileText className="h-3.5 w-3.5 text-secondary-text" />
+                          <span>{inv.invoice_number}</span>
                         </Link>
-                        {so && <div className="text-[11px] text-[#737373]">Ref: {so.order_number}</div>}
+                        {so && <div className="mt-0.5 text-[11px] text-secondary-text">Ref: {so.order_number}</div>}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3 text-[13px]">
                         {cust ? (
-                          <Link href={`/customers/${cust.id}`} className="font-medium text-[#111111] hover:underline">
+                          <Link href={`/customers/${cust.id}`} className="font-medium text-on-surface hover:underline">
                             {cust.name}
                           </Link>
                         ) : (
                           '—'
                         )}
                       </td>
-                      <td className="px-4 py-3 text-xs text-[#737373]">
+                      <td className="px-4 py-3 text-[12px] text-secondary-text whitespace-nowrap">
                         <div>{formatDate(inv.invoice_date)}</div>
                         <div>Due: {formatDate(inv.due_date)}</div>
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3 whitespace-nowrap">
                         <span
-                          className={`rounded px-2 py-0.5 text-xs font-medium ${
+                          className={`rounded px-2 py-0.5 text-[11px] font-medium ${
                             inv.status === 'PAID'
-                              ? 'bg-emerald-50 text-emerald-700'
+                              ? 'bg-success-container text-on-success-container'
                               : inv.status === 'PARTIALLY_PAID'
-                                ? 'bg-amber-50 text-amber-800'
-                                : 'border border-[#E5E5E5] bg-[#F7F7F5] text-[#242424]'
+                                ? 'bg-warning-container text-on-warning-container'
+                                : 'border border-outline bg-surface-subtle text-dark-charcoal'
                           }`}
                         >
                           {inv.status}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-right font-mono tabular-nums text-[#111111]">
+                      <td className="px-4 py-3 text-right text-[13px] tabular-nums text-on-surface whitespace-nowrap">
                         {formatBDT(inv.total_amount)}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono tabular-nums text-emerald-700">
+                      <td className="px-4 py-3 text-right text-[13px] tabular-nums text-success whitespace-nowrap">
                         {formatBDT(inv.paid_amount)}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono font-semibold tabular-nums text-[#111111]">
+                      <td className="px-4 py-3 text-right text-[13px] font-semibold tabular-nums text-on-surface whitespace-nowrap">
                         {formatBDT(balance)}
                       </td>
                     </tr>
@@ -338,18 +346,18 @@ export function SalesInvoicesClient({
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
 
       {/* Create Direct Invoice Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-[#E5E5E5] bg-white p-6">
-            <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-4">
-              <h2 className="text-lg font-semibold text-[#111111]">Post Direct Sales Invoice</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-primary/40 p-4">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-md border border-outline bg-surface p-6">
+            <div className="flex items-center justify-between border-b border-outline pb-4">
+              <h2 className="text-[16px] font-semibold text-on-surface">Post Direct Sales Invoice</h2>
               <button
                 type="button"
                 onClick={() => setShowCreateModal(false)}
-                className="rounded-lg p-1 text-[#737373] hover:bg-[#F7F7F5]"
+                className="rounded p-1 text-secondary-text hover:bg-surface-subtle"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -357,7 +365,7 @@ export function SalesInvoicesClient({
             <form onSubmit={handleCreateInvoice} className="mt-4 space-y-4">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#242424]">Customer *</label>
+                  <label className="block text-[12px] font-medium text-dark-charcoal">Customer *</label>
                   <select
                     required
                     value={customerId}
@@ -366,7 +374,7 @@ export function SalesInvoicesClient({
                       setCustomerId(nextCust);
                       lines.forEach((l, idx) => refreshLinePrice(idx, nextCust, l.product_id, l.unit_id));
                     }}
-                    className="mt-1 h-9 w-full rounded-lg border border-[#E5E5E5] bg-white px-3 text-sm"
+                    className="mt-1 h-9 w-full rounded border border-outline bg-surface px-3 text-[13px] focus:border-primary focus:outline-none"
                   >
                     {customers.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -376,12 +384,12 @@ export function SalesInvoicesClient({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#242424]">Warehouse *</label>
+                  <label className="block text-[12px] font-medium text-dark-charcoal">Warehouse *</label>
                   <select
                     required
                     value={warehouseId}
                     onChange={(e) => setWarehouseId(e.target.value)}
-                    className="mt-1 h-9 w-full rounded-lg border border-[#E5E5E5] bg-white px-3 text-sm"
+                    className="mt-1 h-9 w-full rounded border border-outline bg-surface px-3 text-[13px] focus:border-primary focus:outline-none"
                   >
                     {warehouses.map((w) => (
                       <option key={w.id} value={w.id}>
@@ -391,19 +399,19 @@ export function SalesInvoicesClient({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#242424]">Invoice Date</label>
+                  <label className="block text-[12px] font-medium text-dark-charcoal">Invoice Date</label>
                   <input
                     type="date"
                     value={invoiceDate}
                     onChange={(e) => setInvoiceDate(e.target.value)}
-                    className="mt-1 h-9 w-full rounded-lg border border-[#E5E5E5] px-3 text-sm"
+                    className="mt-1 h-9 w-full rounded border border-outline bg-surface px-3 text-[13px] focus:border-primary focus:outline-none"
                   />
                 </div>
               </div>
 
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-[#242424]">Line Items</span>
+                  <span className="text-[12px] font-medium text-dark-charcoal">Line Items</span>
                   <button
                     type="button"
                     onClick={() => {
@@ -420,7 +428,7 @@ export function SalesInvoicesClient({
                         },
                       ]);
                     }}
-                    className="text-xs font-medium text-[#111111] hover:underline"
+                    className="text-[12px] font-medium text-on-surface hover:underline"
                   >
                     + Add Line
                   </button>
@@ -429,7 +437,7 @@ export function SalesInvoicesClient({
                   const prod = products.find((p) => p.id === line.product_id);
                   const unitOptions = getProductUnits(prod);
                   return (
-                    <div key={idx} className="grid grid-cols-12 items-center gap-2 rounded-lg border border-[#E5E5E5] p-2">
+                    <div key={idx} className="grid grid-cols-12 items-center gap-2 rounded border border-outline p-2">
                       <select
                         value={line.product_id}
                         onChange={(e) => {
@@ -451,7 +459,7 @@ export function SalesInvoicesClient({
                           );
                           refreshLinePrice(idx, customerId, nextProdId, nextUnitId);
                         }}
-                        className="col-span-4 h-8 rounded border border-[#E5E5E5] bg-white px-2 text-xs"
+                        className="col-span-4 h-8 rounded border border-outline bg-surface px-2 text-[12px] focus:border-primary focus:outline-none"
                       >
                         {products.map((p) => (
                           <option key={p.id} value={p.id}>
@@ -468,7 +476,7 @@ export function SalesInvoicesClient({
                           );
                           refreshLinePrice(idx, customerId, line.product_id, nextUnit);
                         }}
-                        className="col-span-2 h-8 rounded border border-[#E5E5E5] bg-white px-2 text-xs"
+                        className="col-span-2 h-8 rounded border border-outline bg-surface px-2 text-[12px] focus:border-primary focus:outline-none"
                       >
                         {unitOptions.map((u) => (
                           <option key={u.id} value={u.id}>
@@ -486,7 +494,7 @@ export function SalesInvoicesClient({
                             prev.map((item, i) => (i === idx ? { ...item, quantity: e.target.value } : item)),
                           )
                         }
-                        className="col-span-2 h-8 rounded border border-[#E5E5E5] px-2 text-xs font-mono"
+                        className="col-span-2 h-8 rounded border border-outline bg-surface px-2 text-[12px] tabular-nums focus:border-primary focus:outline-none"
                       />
                       <input
                         type="number"
@@ -498,13 +506,13 @@ export function SalesInvoicesClient({
                             prev.map((item, i) => (i === idx ? { ...item, unit_price: e.target.value } : item)),
                           )
                         }
-                        className="col-span-3 h-8 rounded border border-[#E5E5E5] px-2 text-xs font-mono"
+                        className="col-span-3 h-8 rounded border border-outline bg-surface px-2 text-[12px] tabular-nums focus:border-primary focus:outline-none"
                       />
                       <button
                         type="button"
                         disabled={lines.length === 1}
                         onClick={() => setLines((prev) => prev.filter((_, i) => i !== idx))}
-                        className="col-span-1 flex h-8 items-center justify-center text-[#737373] hover:text-red-600 disabled:opacity-30"
+                        className="col-span-1 flex h-8 items-center justify-center text-secondary-text hover:text-error disabled:opacity-30"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -514,20 +522,20 @@ export function SalesInvoicesClient({
               </div>
 
               {!creditStatus.allowed && (
-                <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800">
+                <div className="rounded border border-error/30 bg-error-container p-3 text-[12px] text-on-error-container">
                   <div className="flex items-center gap-1.5 font-semibold">
                     <ShieldAlert className="h-4 w-4" />
-                    Credit limit exceeded by {formatBDT(creditStatus.exceededBy)}
+                    <span>Credit limit exceeded by {formatBDT(creditStatus.exceededBy)}</span>
                   </div>
                   {canOverrideCredit && (
                     <div className="mt-2 space-y-2">
-                      <label className="flex items-center gap-2 font-medium text-[#111111]">
+                      <label className="flex items-center gap-2 font-medium text-on-surface">
                         <input
                           type="checkbox"
                           checked={creditOverride}
                           onChange={(e) => setCreditOverride(e.target.checked)}
                         />
-                        Approve Credit Limit Override
+                        <span>Approve Credit Limit Override</span>
                       </label>
                       {creditOverride && (
                         <input
@@ -535,7 +543,7 @@ export function SalesInvoicesClient({
                           value={creditOverrideReason}
                           onChange={(e) => setCreditOverrideReason(e.target.value)}
                           placeholder="Reason for credit limit override..."
-                          className="h-8 w-full rounded border border-red-300 bg-white px-2 text-xs text-[#111111]"
+                          className="h-8 w-full rounded border border-outline bg-surface px-2 text-[12px] text-on-surface"
                         />
                       )}
                     </div>
@@ -543,24 +551,25 @@ export function SalesInvoicesClient({
                 </div>
               )}
 
-              <div className="flex items-center justify-between border-t border-[#E5E5E5] pt-4">
-                <div className="text-sm">
-                  Invoice Total: <span className="font-mono text-base font-semibold">{formatBDT(totalAmount)}</span>
+              <div className="flex items-center justify-between border-t border-outline pt-4">
+                <div className="text-[13px]">
+                  Invoice Total: <span className="text-[16px] font-semibold tabular-nums">{formatBDT(totalAmount)}</span>
                 </div>
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => setShowCreateModal(false)}
-                    className="h-9 rounded-lg border border-[#E5E5E5] px-4 text-sm font-medium text-[#242424]"
+                    className="h-9 rounded border border-outline bg-surface px-4 text-[13px] font-medium text-dark-charcoal hover:bg-surface-subtle whitespace-nowrap"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={submitting || (!creditStatus.allowed && !creditOverride)}
-                    className="h-9 rounded-lg bg-[#111111] px-4 text-sm font-medium text-white hover:bg-[#242424] disabled:opacity-50"
+                    className="h-9 rounded bg-primary px-4 text-[13px] font-medium text-on-primary hover:bg-secondary inline-flex items-center gap-1.5 disabled:opacity-50 whitespace-nowrap"
                   >
-                    {submitting ? 'Posting...' : 'Post Invoice'}
+                    {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                    <span>{submitting ? 'Posting...' : 'Post Invoice'}</span>
                   </button>
                 </div>
               </div>

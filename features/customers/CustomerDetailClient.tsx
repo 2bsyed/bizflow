@@ -8,6 +8,7 @@ import {
   CreditCard,
   Download,
   FileText,
+  Loader2,
   Printer,
   ShieldAlert,
   X,
@@ -151,171 +152,175 @@ export function CustomerDetailClient({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4">
         <div>
           <Link
             href="/customers"
-            className="mb-2 inline-flex items-center gap-1.5 text-xs font-medium text-[#737373] hover:text-[#111111]"
+            className="mb-1.5 inline-flex items-center gap-1.5 text-[12px] font-medium text-secondary-text hover:text-on-surface print:hidden"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Back to Customers
+            <span>Back to Customers</span>
           </Link>
           <div className="flex flex-wrap items-center gap-2.5">
-            <h1 className="text-2xl font-semibold tracking-tight text-[#111111]">{customer.name}</h1>
-            <span className="rounded border border-[#E5E5E5] bg-white px-2 py-0.5 font-mono text-xs text-[#242424]">
+            <h1 className="text-[28px] font-semibold tracking-tight text-on-surface leading-tight">
+              {customer.name}
+            </h1>
+            <span className="rounded border border-outline bg-surface px-2 py-0.5 font-mono text-[12px] text-dark-charcoal">
               {customer.code}
             </span>
             {overLimit && (
-              <span className="inline-flex items-center gap-1 rounded bg-red-50 px-2 py-0.5 text-xs font-medium text-red-700">
+              <span className="inline-flex items-center gap-1 rounded bg-error-container px-2 py-0.5 text-[11px] font-medium text-on-error-container">
                 <ShieldAlert className="h-3.5 w-3.5" />
-                Credit Limit Exceeded
+                <span>Credit Limit Exceeded</span>
               </span>
             )}
           </div>
-          <p className="mt-1 text-sm text-[#737373]">
+          <p className="mt-1 text-[13px] text-secondary-text">
             {[customer.owner_name, customer.phone, customer.territory, priceListObj?.name]
               .filter(Boolean)
-              .join(' • ')}
+              .join(' · ')}
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 print:hidden">
+        <div className="flex flex-wrap lg:flex-nowrap items-center gap-2 shrink-0 print:hidden">
           <a
             href={`/api/customers/${customer.id}/statement?format=csv`}
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#E5E5E5] bg-white px-3.5 text-sm font-medium text-[#111111] hover:bg-[#F7F7F5]"
+            className="inline-flex h-9 items-center gap-1.5 rounded border border-outline bg-surface px-3.5 text-[13px] font-medium text-on-surface hover:bg-surface-subtle whitespace-nowrap shrink-0"
           >
-            <Download className="h-4 w-4 text-[#737373]" />
-            Export Statement CSV
+            <Download className="h-4 w-4 text-secondary-text" />
+            <span>Export Statement</span>
           </a>
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex h-9 items-center gap-2 rounded-lg border border-[#E5E5E5] bg-white px-3.5 text-sm font-medium text-[#111111] hover:bg-[#F7F7F5]"
+            className="inline-flex h-9 items-center gap-1.5 rounded border border-outline bg-surface px-3.5 text-[13px] font-medium text-on-surface hover:bg-surface-subtle whitespace-nowrap shrink-0"
           >
-            <Printer className="h-4 w-4 text-[#737373]" />
-            Print
+            <Printer className="h-4 w-4 text-secondary-text" />
+            <span>Print</span>
           </button>
           {canCollect && (
             <button
               type="button"
               onClick={() => setShowPayModal(true)}
-              className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#111111] px-4 text-sm font-medium text-white hover:bg-[#242424]"
+              className="inline-flex h-9 items-center gap-1.5 rounded bg-primary px-4 text-[13px] font-medium text-on-primary hover:bg-secondary whitespace-nowrap shrink-0"
             >
               <CreditCard className="h-4 w-4" />
-              Record Payment
+              <span>Record Payment</span>
             </button>
           )}
         </div>
       </div>
 
       {/* 4 Summary Cards */}
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-[#E5E5E5] bg-white p-5">
-          <div className="text-xs font-medium uppercase tracking-wider text-[#737373]">Total Billed Sales</div>
-          <p className="mt-2 font-mono text-xl font-semibold tabular-nums text-[#111111]">
+      <section className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <article className="rounded-md border border-outline bg-surface px-5 py-4">
+          <h2 className="text-[12px] font-medium text-secondary-text">Total Billed Sales</h2>
+          <p className="mt-1.5 text-[22px] font-semibold tabular-nums text-on-surface">
             {formatBDT(totalPurchases)}
           </p>
-        </div>
-        <div className="rounded-xl border border-[#E5E5E5] bg-white p-5">
-          <div className="text-xs font-medium uppercase tracking-wider text-[#737373]">Outstanding Balance</div>
-          <p className={`mt-2 font-mono text-xl font-semibold tabular-nums ${overLimit ? 'text-red-700' : 'text-[#111111]'}`}>
+        </article>
+        <article className="rounded-md border border-outline bg-surface px-5 py-4">
+          <h2 className="text-[12px] font-medium text-secondary-text">Outstanding Balance</h2>
+          <p className={`mt-1.5 text-[22px] font-semibold tabular-nums ${overLimit ? 'text-error' : 'text-on-surface'}`}>
             {formatBDT(outstanding)}
           </p>
-        </div>
-        <div className="rounded-xl border border-[#E5E5E5] bg-white p-5">
-          <div className="text-xs font-medium uppercase tracking-wider text-[#737373]">Credit Limit</div>
-          <p className="mt-2 font-mono text-xl font-semibold tabular-nums text-[#111111]">
+        </article>
+        <article className="rounded-md border border-outline bg-surface px-5 py-4">
+          <h2 className="text-[12px] font-medium text-secondary-text">Credit Limit</h2>
+          <p className="mt-1.5 text-[22px] font-semibold tabular-nums text-on-surface">
             {creditLimit > 0 ? formatBDT(creditLimit) : 'Unlimited'}
           </p>
           {creditLimit > 0 && (
             <div className="mt-2">
-              <div className="h-1.5 w-full overflow-hidden rounded-full bg-[#F7F7F5]">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-subtle">
                 <div
-                  className={`h-full ${overLimit ? 'bg-red-600' : 'bg-[#111111]'}`}
+                  className={`h-full ${overLimit ? 'bg-error' : 'bg-primary'}`}
                   style={{ width: `${Math.min(100, utilization)}%` }}
                 />
               </div>
-              <div className="mt-1 text-[11px] text-[#737373]">{utilization}% utilized</div>
+              <div className="mt-1 text-[11px] text-secondary-text tabular-nums">{utilization}% utilized</div>
             </div>
           )}
-        </div>
-        <div className="rounded-xl border border-[#E5E5E5] bg-white p-5">
-          <div className="text-xs font-medium uppercase tracking-wider text-[#737373]">Last Payment</div>
-          <p className="mt-2 font-mono text-xl font-semibold tabular-nums text-[#111111]">
+        </article>
+        <article className="rounded-md border border-outline bg-surface px-5 py-4">
+          <h2 className="text-[12px] font-medium text-secondary-text">Last Payment</h2>
+          <p className="mt-1.5 text-[22px] font-semibold tabular-nums text-on-surface">
             {lastPayment ? formatBDT(lastPayment.amount) : '—'}
           </p>
-          <p className="mt-1 text-xs text-[#737373]">
-            {lastPayment ? `${lastPayment.payment_number} • ${formatDate(lastPayment.payment_date)}` : 'No payments yet'}
+          <p className="mt-1 text-[11px] text-secondary-text">
+            {lastPayment ? `${lastPayment.payment_number} · ${formatDate(lastPayment.payment_date)}` : 'No payments yet'}
           </p>
-        </div>
-      </div>
+        </article>
+      </section>
 
-      {/* Ageing Mini-strip */}
-      <div className="rounded-xl border border-[#E5E5E5] bg-white px-5 py-3">
-        <div className="flex flex-wrap items-center justify-between gap-4 text-xs">
-          <span className="font-medium text-[#737373]">Invoice Ageing Breakdown:</span>
-          <div className="flex flex-wrap gap-6 font-mono tabular-nums">
+      {/* Ageing Strip */}
+      <div className="rounded-md border border-outline bg-surface px-5 py-3">
+        <div className="flex flex-wrap items-center justify-between gap-4 text-[12px]">
+          <span className="font-medium text-secondary-text">Invoice Ageing Breakdown:</span>
+          <div className="flex flex-wrap gap-5 tabular-nums text-dark-charcoal">
             <span>Current: {formatBDT(ageing.current)}</span>
             <span>1–30d: {formatBDT(ageing.days1to30)}</span>
             <span>31–60d: {formatBDT(ageing.days31to60)}</span>
             <span>61–90d: {formatBDT(ageing.days61to90)}</span>
-            <span className={ageing.days90Plus > 0 ? 'font-semibold text-red-700' : ''}>
+            <span className={ageing.days90Plus > 0 ? 'font-semibold text-error' : ''}>
               90+d: {formatBDT(ageing.days90Plus)}
             </span>
           </div>
         </div>
       </div>
 
-      {/* Tabs */}
-      <div className="flex gap-6 border-b border-[#E5E5E5] print:hidden">
-        {[
-          { key: 'ledger', label: `Customer Ledger (${ledger.length})` },
-          { key: 'invoices', label: `Invoices (${invoices.length})` },
-          { key: 'payments', label: `Payments (${payments.length})` },
-          { key: 'credits', label: `Credit Notes (${creditNotes.length})` },
-        ].map((item) => (
-          <button
-            key={item.key}
-            type="button"
-            onClick={() => setTab(item.key as typeof tab)}
-            className={`border-b-2 pb-3 text-sm font-medium transition-colors ${
-              tab === item.key
-                ? 'border-[#111111] text-[#111111]'
-                : 'border-transparent text-[#737373] hover:text-[#111111]'
-            }`}
-          >
-            {item.label}
-          </button>
-        ))}
-      </div>
+      {/* Unified Tabs + Table Card */}
+      <section className="overflow-hidden rounded-md border border-outline bg-surface flex flex-col">
+        <div className="px-5 pt-3 border-b border-outline flex items-center gap-6 overflow-x-auto print:hidden">
+          {[
+            { key: 'ledger', label: `Customer Ledger (${ledger.length})` },
+            { key: 'invoices', label: `Invoices (${invoices.length})` },
+            { key: 'payments', label: `Payments (${payments.length})` },
+            { key: 'credits', label: `Credit Notes (${creditNotes.length})` },
+          ].map((item) => (
+            <button
+              key={item.key}
+              type="button"
+              onClick={() => setTab(item.key as typeof tab)}
+              className={`border-b-2 pb-3 text-[13px] font-medium whitespace-nowrap transition-colors ${
+                tab === item.key
+                  ? 'border-primary text-on-surface'
+                  : 'border-transparent text-secondary-text hover:text-on-surface'
+              }`}
+            >
+              {item.label}
+            </button>
+          ))}
+        </div>
 
-      {tab === 'ledger' && (
-        <div className="overflow-hidden rounded-xl border border-[#E5E5E5] bg-white">
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-sm">
-              <thead className="border-b border-[#E5E5E5] bg-[#F7F7F5] text-xs font-medium uppercase tracking-wider text-[#737373]">
+        <div className="overflow-x-auto">
+          {tab === 'ledger' && (
+            <table className="w-full min-w-[780px] text-left border-collapse">
+              <thead className="border-b border-outline bg-surface-subtle">
                 <tr>
-                  <th className="px-4 py-3">Date</th>
-                  <th className="px-4 py-3">Reference</th>
-                  <th className="px-4 py-3">Description</th>
-                  <th className="px-4 py-3 text-right">Debit</th>
-                  <th className="px-4 py-3 text-right">Credit</th>
-                  <th className="px-4 py-3 text-right">Running Balance</th>
+                  <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Date</th>
+                  <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Reference</th>
+                  <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Description</th>
+                  <th className="px-4 py-2.5 text-right text-[12px] font-medium text-secondary-text whitespace-nowrap">Debit</th>
+                  <th className="px-4 py-2.5 text-right text-[12px] font-medium text-secondary-text whitespace-nowrap">Credit</th>
+                  <th className="px-4 py-2.5 text-right text-[12px] font-medium text-secondary-text whitespace-nowrap">Running Balance</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E5E5E5]">
+              <tbody className="divide-y divide-outline">
                 {ledger.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="px-4 py-10 text-center text-sm text-[#737373]">
+                    <td colSpan={6} className="px-4 py-12 text-center text-[13px] text-secondary-text">
                       No financial transactions recorded for this customer yet.
                     </td>
                   </tr>
                 ) : (
                   ledger.map((row) => (
-                    <tr key={`${row.entryType}-${row.id}`} className="hover:bg-[#F7F7F5]/60">
-                      <td className="px-4 py-3 text-[#737373]">{formatDate(row.date)}</td>
-                      <td className="px-4 py-3 font-mono text-xs font-medium text-[#111111]">
+                    <tr key={`${row.entryType}-${row.id}`} className="hover:bg-surface-subtle/60">
+                      <td className="px-4 py-3 text-[12px] text-secondary-text whitespace-nowrap">
+                        {formatDate(row.date)}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-[12px] font-medium text-on-surface whitespace-nowrap">
                         {row.entryType === 'INVOICE' ? (
                           <Link href={`/sales/invoices/${row.id}`} className="hover:underline">
                             {row.reference}
@@ -324,14 +329,14 @@ export function CustomerDetailClient({
                           row.reference
                         )}
                       </td>
-                      <td className="px-4 py-3 text-[#242424]">{row.description}</td>
-                      <td className="px-4 py-3 text-right font-mono tabular-nums text-[#111111]">
+                      <td className="px-4 py-3 text-[13px] text-dark-charcoal">{row.description}</td>
+                      <td className="px-4 py-3 text-right text-[13px] tabular-nums text-on-surface whitespace-nowrap">
                         {row.debit > 0 ? formatBDT(row.debit) : '—'}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono tabular-nums text-emerald-700">
+                      <td className="px-4 py-3 text-right text-[13px] tabular-nums text-success whitespace-nowrap">
                         {row.credit > 0 ? formatBDT(row.credit) : '—'}
                       </td>
-                      <td className="px-4 py-3 text-right font-mono font-semibold tabular-nums text-[#111111]">
+                      <td className="px-4 py-3 text-right text-[13px] font-semibold tabular-nums text-on-surface whitespace-nowrap">
                         {formatBDT(row.runningBalance)}
                       </td>
                     </tr>
@@ -339,137 +344,155 @@ export function CustomerDetailClient({
                 )}
               </tbody>
             </table>
-          </div>
-        </div>
-      )}
+          )}
 
-      {tab === 'invoices' && (
-        <div className="overflow-hidden rounded-xl border border-[#E5E5E5] bg-white">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-[#E5E5E5] bg-[#F7F7F5] text-xs font-medium uppercase tracking-wider text-[#737373]">
-              <tr>
-                <th className="px-4 py-3">Invoice #</th>
-                <th className="px-4 py-3">Date</th>
-                <th className="px-4 py-3">Due Date</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Total</th>
-                <th className="px-4 py-3 text-right">Paid</th>
-                <th className="px-4 py-3 text-right">Remaining</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E5E5E5]">
-              {invoices.map((inv) => {
-                const rem = Math.max(0, Number(inv.total_amount) - Number(inv.paid_amount));
-                return (
-                  <tr key={inv.id} className="hover:bg-[#F7F7F5]/60">
-                    <td className="px-4 py-3 font-mono font-medium text-[#111111]">
-                      <Link href={`/sales/invoices/${inv.id}`} className="inline-flex items-center gap-1.5 hover:underline">
-                        <FileText className="h-3.5 w-3.5 text-[#737373]" />
-                        {inv.invoice_number}
-                      </Link>
+          {tab === 'invoices' && (
+            <table className="w-full min-w-[780px] text-left border-collapse">
+              <thead className="border-b border-outline bg-surface-subtle">
+                <tr>
+                  <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Invoice #</th>
+                  <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Date</th>
+                  <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Due Date</th>
+                  <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Status</th>
+                  <th className="px-4 py-2.5 text-right text-[12px] font-medium text-secondary-text whitespace-nowrap">Total</th>
+                  <th className="px-4 py-2.5 text-right text-[12px] font-medium text-secondary-text whitespace-nowrap">Paid</th>
+                  <th className="px-4 py-2.5 text-right text-[12px] font-medium text-secondary-text whitespace-nowrap">Remaining</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-outline">
+                {invoices.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="px-4 py-12 text-center text-[13px] text-secondary-text">
+                      No invoices issued to this customer yet.
                     </td>
-                    <td className="px-4 py-3 text-[#737373]">{formatDate(inv.invoice_date)}</td>
-                    <td className="px-4 py-3 text-[#737373]">{formatDate(inv.due_date)}</td>
-                    <td className="px-4 py-3">
-                      <span className="rounded border border-[#E5E5E5] bg-[#F7F7F5] px-2 py-0.5 text-xs font-medium text-[#242424]">
-                        {inv.status}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums">{formatBDT(inv.total_amount)}</td>
-                    <td className="px-4 py-3 text-right font-mono tabular-nums text-emerald-700">{formatBDT(inv.paid_amount)}</td>
-                    <td className="px-4 py-3 text-right font-mono font-semibold tabular-nums">{formatBDT(rem)}</td>
                   </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-      )}
+                ) : (
+                  invoices.map((inv) => {
+                    const rem = Math.max(0, Number(inv.total_amount) - Number(inv.paid_amount));
+                    return (
+                      <tr key={inv.id} className="hover:bg-surface-subtle/60">
+                        <td className="px-4 py-3 font-mono text-[12px] font-medium text-on-surface whitespace-nowrap">
+                          <Link href={`/sales/invoices/${inv.id}`} className="inline-flex items-center gap-1.5 hover:underline">
+                            <FileText className="h-3.5 w-3.5 text-secondary-text" />
+                            <span>{inv.invoice_number}</span>
+                          </Link>
+                        </td>
+                        <td className="px-4 py-3 text-[12px] text-secondary-text whitespace-nowrap">{formatDate(inv.invoice_date)}</td>
+                        <td className="px-4 py-3 text-[12px] text-secondary-text whitespace-nowrap">{formatDate(inv.due_date)}</td>
+                        <td className="px-4 py-3 whitespace-nowrap">
+                          <span className="rounded border border-outline bg-surface-subtle px-2 py-0.5 text-[11px] font-medium text-dark-charcoal">
+                            {inv.status}
+                          </span>
+                        </td>
+                        <td className="px-4 py-3 text-right text-[13px] tabular-nums whitespace-nowrap">{formatBDT(inv.total_amount)}</td>
+                        <td className="px-4 py-3 text-right text-[13px] tabular-nums text-success whitespace-nowrap">{formatBDT(inv.paid_amount)}</td>
+                        <td className="px-4 py-3 text-right text-[13px] font-semibold tabular-nums whitespace-nowrap">{formatBDT(rem)}</td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          )}
 
-      {tab === 'payments' && (
-        <div className="overflow-hidden rounded-xl border border-[#E5E5E5] bg-white">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-[#E5E5E5] bg-[#F7F7F5] text-xs font-medium uppercase tracking-wider text-[#737373]">
-              <tr>
-                <th className="px-4 py-3">Payment #</th>
-                <th className="px-4 py-3">Date</th>
-                <th className="px-4 py-3">Method</th>
-                <th className="px-4 py-3">Reference</th>
-                <th className="px-4 py-3 text-right">Amount</th>
-                <th className="px-4 py-3 text-right">Allocated</th>
-                <th className="px-4 py-3 text-right">Unallocated</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E5E5E5]">
-              {payments.map((p) => (
-                <tr key={p.id}>
-                  <td className="px-4 py-3 font-mono font-medium text-[#111111]">{p.payment_number}</td>
-                  <td className="px-4 py-3 text-[#737373]">{formatDate(p.payment_date)}</td>
-                  <td className="px-4 py-3 text-xs">{p.payment_method}</td>
-                  <td className="px-4 py-3 text-xs text-[#737373]">{p.reference_number || '—'}</td>
-                  <td className="px-4 py-3 text-right font-mono font-medium tabular-nums">{formatBDT(p.amount)}</td>
-                  <td className="px-4 py-3 text-right font-mono tabular-nums text-emerald-700">{formatBDT(p.allocated_amount)}</td>
-                  <td className="px-4 py-3 text-right font-mono tabular-nums text-amber-700">{formatBDT(p.unallocated_amount)}</td>
+          {tab === 'payments' && (
+            <table className="w-full min-w-[780px] text-left border-collapse">
+              <thead className="border-b border-outline bg-surface-subtle">
+                <tr>
+                  <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Payment #</th>
+                  <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Date</th>
+                  <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Method</th>
+                  <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Reference</th>
+                  <th className="px-4 py-2.5 text-right text-[12px] font-medium text-secondary-text whitespace-nowrap">Amount</th>
+                  <th className="px-4 py-2.5 text-right text-[12px] font-medium text-secondary-text whitespace-nowrap">Allocated</th>
+                  <th className="px-4 py-2.5 text-right text-[12px] font-medium text-secondary-text whitespace-nowrap">Unallocated</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )}
+              </thead>
+              <tbody className="divide-y divide-outline">
+                {payments.length === 0 ? (
+                  <tr>
+                    <td colSpan={7} className="px-4 py-12 text-center text-[13px] text-secondary-text">
+                      No payments received from this customer yet.
+                    </td>
+                  </tr>
+                ) : (
+                  payments.map((p) => (
+                    <tr key={p.id} className="hover:bg-surface-subtle/60">
+                      <td className="px-4 py-3 font-mono text-[12px] font-medium text-on-surface whitespace-nowrap">{p.payment_number}</td>
+                      <td className="px-4 py-3 text-[12px] text-secondary-text whitespace-nowrap">{formatDate(p.payment_date)}</td>
+                      <td className="px-4 py-3 text-[12px] text-dark-charcoal whitespace-nowrap">{p.payment_method}</td>
+                      <td className="px-4 py-3 font-mono text-[12px] text-secondary-text whitespace-nowrap">{p.reference_number || '—'}</td>
+                      <td className="px-4 py-3 text-right text-[13px] font-medium tabular-nums whitespace-nowrap">{formatBDT(p.amount)}</td>
+                      <td className="px-4 py-3 text-right text-[13px] tabular-nums text-success whitespace-nowrap">{formatBDT(p.allocated_amount)}</td>
+                      <td className="px-4 py-3 text-right text-[13px] tabular-nums text-warning whitespace-nowrap">{formatBDT(p.unallocated_amount)}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          )}
 
-      {tab === 'credits' && (
-        <div className="overflow-hidden rounded-xl border border-[#E5E5E5] bg-white">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-[#E5E5E5] bg-[#F7F7F5] text-xs font-medium uppercase tracking-wider text-[#737373]">
-              <tr>
-                <th className="px-4 py-3">Credit Note #</th>
-                <th className="px-4 py-3">Date</th>
-                <th className="px-4 py-3">Reason</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Issued</th>
-                <th className="px-4 py-3 text-right">Remaining</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[#E5E5E5]">
-              {creditNotes.map((cn) => (
-                <tr key={cn.id}>
-                  <td className="px-4 py-3 font-mono font-medium text-[#111111]">{cn.credit_note_number}</td>
-                  <td className="px-4 py-3 text-[#737373]">{formatDate(cn.issue_date)}</td>
-                  <td className="px-4 py-3 text-xs text-[#737373]">{cn.reason || '—'}</td>
-                  <td className="px-4 py-3 text-xs">{cn.status}</td>
-                  <td className="px-4 py-3 text-right font-mono tabular-nums">{formatBDT(cn.amount)}</td>
-                  <td className="px-4 py-3 text-right font-mono font-medium tabular-nums">{formatBDT(cn.remaining_amount)}</td>
+          {tab === 'credits' && (
+            <table className="w-full min-w-[700px] text-left border-collapse">
+              <thead className="border-b border-outline bg-surface-subtle">
+                <tr>
+                  <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Credit Note #</th>
+                  <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Date</th>
+                  <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Reason</th>
+                  <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Status</th>
+                  <th className="px-4 py-2.5 text-right text-[12px] font-medium text-secondary-text whitespace-nowrap">Issued</th>
+                  <th className="px-4 py-2.5 text-right text-[12px] font-medium text-secondary-text whitespace-nowrap">Remaining</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody className="divide-y divide-outline">
+                {creditNotes.length === 0 ? (
+                  <tr>
+                    <td colSpan={6} className="px-4 py-12 text-center text-[13px] text-secondary-text">
+                      No credit notes issued to this customer yet.
+                    </td>
+                  </tr>
+                ) : (
+                  creditNotes.map((cn) => (
+                    <tr key={cn.id} className="hover:bg-surface-subtle/60">
+                      <td className="px-4 py-3 font-mono text-[12px] font-medium text-on-surface whitespace-nowrap">{cn.credit_note_number}</td>
+                      <td className="px-4 py-3 text-[12px] text-secondary-text whitespace-nowrap">{formatDate(cn.issue_date)}</td>
+                      <td className="px-4 py-3 text-[12px] text-secondary-text">{cn.reason || '—'}</td>
+                      <td className="px-4 py-3 text-[12px] whitespace-nowrap">{cn.status}</td>
+                      <td className="px-4 py-3 text-right text-[13px] tabular-nums whitespace-nowrap">{formatBDT(cn.amount)}</td>
+                      <td className="px-4 py-3 text-right text-[13px] font-medium tabular-nums whitespace-nowrap">{formatBDT(cn.remaining_amount)}</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          )}
         </div>
-      )}
+      </section>
 
       {/* Record Payment Modal */}
       {showPayModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-md rounded-xl border border-[#E5E5E5] bg-white p-6">
-            <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-4">
-              <h2 className="text-lg font-semibold text-[#111111]">Record Customer Payment</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-primary/40 p-4">
+          <div className="w-full max-w-md rounded-md border border-outline bg-surface p-6">
+            <div className="flex items-center justify-between border-b border-outline pb-4">
+              <h2 className="text-[16px] font-semibold text-on-surface">Record Customer Payment</h2>
               <button
                 type="button"
                 onClick={() => setShowPayModal(false)}
-                className="rounded-lg p-1 text-[#737373] hover:bg-[#F7F7F5]"
+                className="rounded p-1 text-secondary-text hover:bg-surface-subtle"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
             <form onSubmit={handleRecordPayment} className="mt-4 space-y-4">
               <div>
-                <label className="block text-xs font-medium text-[#242424]">Customer</label>
-                <div className="mt-1 rounded-lg border border-[#E5E5E5] bg-[#F7F7F5] px-3 py-2 text-sm font-medium text-[#111111]">
+                <label className="block text-[12px] font-medium text-dark-charcoal">Customer</label>
+                <div className="mt-1 rounded border border-outline bg-surface-subtle px-3 py-2 text-[13px] font-medium text-on-surface tabular-nums">
                   {customer.name} (Due: {formatBDT(outstanding)})
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#242424]">Amount (BDT) *</label>
+                  <label className="block text-[12px] font-medium text-dark-charcoal">Amount (BDT) *</label>
                   <input
                     type="number"
                     min="0.01"
@@ -478,15 +501,15 @@ export function CustomerDetailClient({
                     value={payAmount}
                     onChange={(e) => setPayAmount(e.target.value)}
                     placeholder="20000"
-                    className="mt-1 h-9 w-full rounded-lg border border-[#E5E5E5] px-3 text-sm font-mono"
+                    className="mt-1 h-9 w-full rounded border border-outline bg-surface px-3 text-[13px] tabular-nums focus:border-primary focus:outline-none"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#242424]">Payment Method *</label>
+                  <label className="block text-[12px] font-medium text-dark-charcoal">Payment Method *</label>
                   <select
                     value={payMethod}
                     onChange={(e) => setPayMethod(e.target.value as typeof payMethod)}
-                    className="mt-1 h-9 w-full rounded-lg border border-[#E5E5E5] bg-white px-3 text-sm"
+                    className="mt-1 h-9 w-full rounded border border-outline bg-surface px-3 text-[13px] focus:border-primary focus:outline-none"
                   >
                     <option value="CASH">Cash</option>
                     <option value="BANK_TRANSFER">Bank Transfer</option>
@@ -497,11 +520,11 @@ export function CustomerDetailClient({
               </div>
               {openInvoices.length > 0 && (
                 <div>
-                  <label className="block text-xs font-medium text-[#242424]">Allocate to Open Invoice</label>
+                  <label className="block text-[12px] font-medium text-dark-charcoal">Allocate to Open Invoice</label>
                   <select
                     value={selectedInvoiceId}
                     onChange={(e) => setSelectedInvoiceId(e.target.value)}
-                    className="mt-1 h-9 w-full rounded-lg border border-[#E5E5E5] bg-white px-3 text-sm"
+                    className="mt-1 h-9 w-full rounded border border-outline bg-surface px-3 text-[13px] focus:border-primary focus:outline-none"
                   >
                     <option value="">Leave Unallocated (On Account)</option>
                     {openInvoices.map((inv) => {
@@ -516,28 +539,29 @@ export function CustomerDetailClient({
                 </div>
               )}
               <div>
-                <label className="block text-xs font-medium text-[#242424]">Reference / TrxID</label>
+                <label className="block text-[12px] font-medium text-dark-charcoal">Reference / TrxID</label>
                 <input
                   value={payRef}
                   onChange={(e) => setPayRef(e.target.value)}
                   placeholder="Receipt # / bKash TrxID"
-                  className="mt-1 h-9 w-full rounded-lg border border-[#E5E5E5] px-3 text-sm"
+                  className="mt-1 h-9 w-full rounded border border-outline bg-surface px-3 font-mono text-[13px] focus:border-primary focus:outline-none"
                 />
               </div>
-              <div className="flex justify-end gap-2 border-t border-[#E5E5E5] pt-4">
+              <div className="flex justify-end gap-2 border-t border-outline pt-4">
                 <button
                   type="button"
                   onClick={() => setShowPayModal(false)}
-                  className="h-9 rounded-lg border border-[#E5E5E5] px-4 text-sm font-medium text-[#242424]"
+                  className="h-9 rounded border border-outline bg-surface px-4 text-[13px] font-medium text-dark-charcoal hover:bg-surface-subtle whitespace-nowrap"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="h-9 rounded-lg bg-[#111111] px-4 text-sm font-medium text-white hover:bg-[#242424]"
+                  className="h-9 rounded bg-primary px-4 text-[13px] font-medium text-on-primary hover:bg-secondary inline-flex items-center gap-1.5 disabled:opacity-50 whitespace-nowrap"
                 >
-                  {submitting ? 'Recording...' : 'Record Payment'}
+                  {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                  <span>{submitting ? 'Recording...' : 'Record Payment'}</span>
                 </button>
               </div>
             </form>

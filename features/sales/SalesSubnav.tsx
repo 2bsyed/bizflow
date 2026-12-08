@@ -23,47 +23,47 @@ export function SalesSubnav({ active, stats }: SalesSubnavProps) {
   ] as const;
 
   return (
-    <div className="space-y-5">
+    <div className="flex flex-col gap-5">
       {stats && (
-        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <div className="rounded-xl border border-[#E5E5E5] bg-white p-5">
-            <div className="text-xs font-medium uppercase tracking-wider text-[#737373]">Total Billed Sales</div>
-            <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#111111]">
+        <section aria-label="Sales summary" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <article className="rounded-md border border-outline bg-surface px-5 py-4">
+            <h2 className="text-[12px] font-medium text-secondary-text">Total Billed Sales</h2>
+            <p className="mt-1.5 text-[22px] font-semibold tabular-nums text-on-surface">
               {formatBDT(stats.totalSales)}
             </p>
-          </div>
-          <div className="rounded-xl border border-[#E5E5E5] bg-white p-5">
-            <div className="text-xs font-medium uppercase tracking-wider text-[#737373]">Open / Pending Orders</div>
-            <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#111111]">
+          </article>
+          <article className="rounded-md border border-outline bg-surface px-5 py-4">
+            <h2 className="text-[12px] font-medium text-secondary-text">Open / Pending Orders</h2>
+            <p className="mt-1.5 text-[22px] font-semibold tabular-nums text-on-surface">
               {stats.pendingOrders}
             </p>
-          </div>
-          <div className="rounded-xl border border-[#E5E5E5] bg-white p-5">
-            <div className="text-xs font-medium uppercase tracking-wider text-[#737373]">Delivered Orders</div>
-            <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-emerald-700">
+          </article>
+          <article className="rounded-md border border-outline bg-surface px-5 py-4">
+            <h2 className="text-[12px] font-medium text-secondary-text">Delivered Orders</h2>
+            <p className="mt-1.5 text-[22px] font-semibold tabular-nums text-success">
               {stats.deliveredOrders}
             </p>
-          </div>
-          <div className="rounded-xl border border-[#E5E5E5] bg-white p-5">
-            <div className="text-xs font-medium uppercase tracking-wider text-[#737373]">
+          </article>
+          <article className="rounded-md border border-outline bg-surface px-5 py-4">
+            <h2 className="text-[12px] font-medium text-secondary-text">
               Unpaid Invoices ({stats.unpaidInvoicesCount})
-            </div>
-            <p className="mt-2 font-mono text-2xl font-semibold tabular-nums text-[#111111]">
+            </h2>
+            <p className="mt-1.5 text-[22px] font-semibold tabular-nums text-on-surface">
               {formatBDT(stats.unpaidAmount)}
             </p>
-          </div>
-        </div>
+          </article>
+        </section>
       )}
 
-      <div className="flex gap-6 border-b border-[#E5E5E5]">
+      <div className="flex gap-6 border-b border-outline overflow-x-auto">
         {tabs.map((tab) => (
           <Link
             key={tab.key}
             href={tab.href}
-            className={`border-b-2 pb-3 text-sm font-medium transition-colors ${
+            className={`border-b-2 pb-3 text-[13px] font-medium whitespace-nowrap transition-colors ${
               active === tab.key
-                ? 'border-[#111111] text-[#111111]'
-                : 'border-transparent text-[#737373] hover:text-[#111111]'
+                ? 'border-primary text-on-surface'
+                : 'border-transparent text-secondary-text hover:text-on-surface'
             }`}
           >
             {tab.label}

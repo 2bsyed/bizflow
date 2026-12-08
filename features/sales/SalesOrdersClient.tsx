@@ -5,7 +5,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   FileText,
+  Loader2,
   Plus,
+  Receipt,
   Search,
   ShieldAlert,
   Trash2,
@@ -260,11 +262,13 @@ export function SalesOrdersClient({
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-semibold tracking-tight text-[#111111]">Sales Management</h1>
-          <p className="mt-1 text-sm text-[#737373]">
+          <h1 className="text-[28px] font-semibold tracking-tight text-on-surface leading-tight">
+            Sales
+          </h1>
+          <p className="mt-1 text-[13px] text-secondary-text">
             Create retail orders with tier pricing, enforce credit limits, invoice, and dispatch deliveries.
           </p>
         </div>
@@ -272,59 +276,65 @@ export function SalesOrdersClient({
           <button
             type="button"
             onClick={() => setShowCreateModal(true)}
-            className="inline-flex h-9 items-center gap-2 rounded-lg bg-[#111111] px-4 text-sm font-medium text-white hover:bg-[#242424]"
+            className="inline-flex h-9 items-center gap-1.5 rounded bg-primary px-4 text-[13px] font-medium text-on-primary hover:bg-secondary whitespace-nowrap shrink-0"
           >
             <Plus className="h-4 w-4" />
-            New Sales Order
+            <span>New Sales Order</span>
           </button>
         )}
       </div>
 
       <SalesSubnav active="orders" stats={stats} />
 
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-        <div className="relative flex-1">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[#A0A0A0]" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Search order # or customer..."
-            className="h-9 w-full rounded-lg border border-[#E5E5E5] bg-white pl-9 pr-3 text-sm"
-          />
+      <section className="overflow-hidden rounded-md border border-outline bg-surface flex flex-col">
+        <div className="p-4 border-b border-outline bg-surface flex flex-col sm:flex-row sm:items-center gap-2.5">
+          <div className="relative flex-1 min-w-[200px]">
+            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-text" />
+            <input
+              type="text"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+              placeholder="Search order # or customer..."
+              className="h-9 w-full rounded border border-outline bg-surface pl-9 pr-3 text-[13px] text-on-surface placeholder:text-muted-text focus:border-primary focus:outline-none"
+            />
+          </div>
+          <select
+            value={statusFilter}
+            onChange={(e) => setStatusFilter(e.target.value)}
+            className="h-9 rounded border border-outline bg-surface px-3 text-[13px] text-on-surface focus:border-primary focus:outline-none"
+          >
+            <option value="ALL">All Statuses</option>
+            <option value="CONFIRMED">Confirmed</option>
+            <option value="PARTIALLY_DELIVERED">Partially Delivered</option>
+            <option value="DELIVERED">Delivered</option>
+            <option value="DRAFT">Draft</option>
+          </select>
         </div>
-        <select
-          value={statusFilter}
-          onChange={(e) => setStatusFilter(e.target.value)}
-          className="h-9 rounded-lg border border-[#E5E5E5] bg-white px-3 text-sm"
-        >
-          <option value="ALL">All Statuses</option>
-          <option value="CONFIRMED">Confirmed</option>
-          <option value="PARTIALLY_DELIVERED">Partially Delivered</option>
-          <option value="DELIVERED">Delivered</option>
-          <option value="DRAFT">Draft</option>
-        </select>
-      </div>
 
-      <div className="overflow-hidden rounded-xl border border-[#E5E5E5] bg-white">
         <div className="overflow-x-auto">
-          <table className="w-full text-left text-sm">
-            <thead className="border-b border-[#E5E5E5] bg-[#F7F7F5] text-xs font-medium uppercase tracking-wider text-[#737373]">
+          <table className="w-full min-w-[820px] text-left border-collapse">
+            <thead className="border-b border-outline bg-surface-subtle">
               <tr>
-                <th className="px-4 py-3">Order #</th>
-                <th className="px-4 py-3">Customer</th>
-                <th className="px-4 py-3">Order Date</th>
-                <th className="px-4 py-3">Fulfillment</th>
-                <th className="px-4 py-3">Status</th>
-                <th className="px-4 py-3 text-right">Amount</th>
-                <th className="px-4 py-3 text-right">Actions</th>
+                <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Order #</th>
+                <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Customer</th>
+                <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Order Date</th>
+                <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Fulfillment</th>
+                <th className="px-4 py-2.5 text-[12px] font-medium text-secondary-text whitespace-nowrap">Status</th>
+                <th className="px-4 py-2.5 text-right text-[12px] font-medium text-secondary-text whitespace-nowrap">Amount</th>
+                <th className="px-4 py-2.5 text-right text-[12px] font-medium text-secondary-text whitespace-nowrap">Actions</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#E5E5E5]">
+            <tbody className="divide-y divide-outline">
               {filteredOrders.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="px-4 py-10 text-center text-sm text-[#737373]">
-                    No sales orders found. Create your first order to start trading.
+                  <td colSpan={7} className="px-4 py-12 text-center">
+                    <div className="flex flex-col items-center gap-2">
+                      <Receipt className="h-5 w-5 text-muted-text" />
+                      <p className="text-[13px] font-medium text-on-surface">No sales orders found</p>
+                      <p className="text-[12px] text-secondary-text">
+                        Create a sales order to begin billing and warehouse dispatch.
+                      </p>
+                    </div>
                   </td>
                 </tr>
               ) : (
@@ -341,51 +351,65 @@ export function SalesOrdersClient({
                   const pct = totalBase > 0 ? Math.min(100, Math.round((delivBase / totalBase) * 100)) : 0;
 
                   return (
-                    <tr key={order.id} className="hover:bg-[#F7F7F5]/60">
-                      <td className="px-4 py-3 font-mono text-xs font-medium text-[#111111]">
+                    <tr key={order.id} className="hover:bg-surface-subtle/60">
+                      <td className="px-4 py-3 font-mono text-[12px] font-medium text-on-surface whitespace-nowrap">
                         {order.order_number}
                         {order.credit_override_approved && (
-                          <span className="ml-2 rounded bg-amber-100 px-1.5 py-0.5 text-[10px] font-medium text-amber-800">
+                          <span className="ml-2 rounded bg-warning-container px-1.5 py-0.5 font-sans text-[10px] font-medium text-on-warning-container">
                             Override
                           </span>
                         )}
                       </td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3 text-[13px]">
                         {cust ? (
-                          <Link href={`/customers/${cust.id}`} className="font-medium text-[#111111] hover:underline">
+                          <Link href={`/customers/${cust.id}`} className="font-medium text-on-surface hover:underline">
                             {cust.name}
                           </Link>
                         ) : (
                           '—'
                         )}
                       </td>
-                      <td className="px-4 py-3 text-[#737373]">{formatDate(order.order_date)}</td>
-                      <td className="px-4 py-3">
+                      <td className="px-4 py-3 text-[12px] text-secondary-text whitespace-nowrap">
+                        {formatDate(order.order_date)}
+                      </td>
+                      <td className="px-4 py-3 whitespace-nowrap">
                         <div className="flex items-center gap-2">
-                          <div className="h-1.5 w-20 overflow-hidden rounded-full bg-[#F7F7F5]">
-                            <div className="h-full bg-[#111111]" style={{ width: `${pct}%` }} />
+                          <div className="h-1.5 w-20 overflow-hidden rounded-full bg-surface-subtle">
+                            <div className="h-full bg-primary" style={{ width: `${pct}%` }} />
                           </div>
-                          <span className="font-mono text-xs tabular-nums text-[#737373]">{pct}%</span>
+                          <span className="text-[12px] tabular-nums text-secondary-text">{pct}%</span>
                         </div>
                       </td>
-                      <td className="px-4 py-3">
-                        <span className="rounded border border-[#E5E5E5] bg-[#F7F7F5] px-2 py-0.5 text-xs font-medium text-[#242424]">
+                      <td className="px-4 py-3 whitespace-nowrap">
+                        <span
+                          className={`rounded px-2 py-0.5 text-[11px] font-medium ${
+                            order.status === 'DELIVERED'
+                              ? 'bg-success-container text-on-success-container'
+                              : order.status === 'PARTIALLY_DELIVERED'
+                                ? 'bg-warning-container text-on-warning-container'
+                                : 'border border-outline bg-surface-subtle text-dark-charcoal'
+                          }`}
+                        >
                           {order.status}
                         </span>
                       </td>
-                      <td className="px-4 py-3 text-right font-mono font-medium tabular-nums text-[#111111]">
+                      <td className="px-4 py-3 text-right text-[13px] font-medium tabular-nums text-on-surface whitespace-nowrap">
                         {formatBDT(order.total_amount)}
                       </td>
-                      <td className="px-4 py-3 text-right">
+                      <td className="px-4 py-3 text-right whitespace-nowrap">
                         {canManage && order.status !== 'CANCELLED' && (
                           <button
                             type="button"
                             disabled={creatingInvoiceId === order.id}
                             onClick={() => handleGenerateInvoice(order)}
-                            className="inline-flex items-center gap-1 rounded-md border border-[#E5E5E5] bg-white px-2.5 py-1 text-xs font-medium text-[#111111] hover:bg-[#F7F7F5]"
+                            className="inline-flex h-7 items-center gap-1 rounded border border-outline bg-surface px-2.5 text-[12px] font-medium text-on-surface hover:bg-surface-subtle disabled:opacity-50 whitespace-nowrap"
                           >
-                            <FileText className="h-3.5 w-3.5 text-[#737373]" />
-                            {creatingInvoiceId === order.id ? 'Posting...' : 'Generate Invoice'}
+                            {creatingInvoiceId === order.id ? (
+                              <Loader2 className="h-3 w-3 animate-spin" />
+                            ) : (
+                              <FileText className="h-3 w-3 text-secondary-text" />
+                            )}
+                            <span>{creatingInvoiceId === order.id ? 'Posting...' : 'Generate Invoice'}</span>
                           </button>
                         )}
                       </td>
@@ -396,18 +420,18 @@ export function SalesOrdersClient({
             </tbody>
           </table>
         </div>
-      </div>
+      </section>
 
       {/* Create Sales Order Modal */}
       {showCreateModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-xl border border-[#E5E5E5] bg-white p-6">
-            <div className="flex items-center justify-between border-b border-[#E5E5E5] pb-4">
-              <h2 className="text-lg font-semibold text-[#111111]">Create Sales Order</h2>
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-primary/40 p-4">
+          <div className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-md border border-outline bg-surface p-6">
+            <div className="flex items-center justify-between border-b border-outline pb-4">
+              <h2 className="text-[16px] font-semibold text-on-surface">Create Sales Order</h2>
               <button
                 type="button"
                 onClick={() => setShowCreateModal(false)}
-                className="rounded-lg p-1 text-[#737373] hover:bg-[#F7F7F5]"
+                className="rounded p-1 text-secondary-text hover:bg-surface-subtle"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -415,7 +439,7 @@ export function SalesOrdersClient({
             <form onSubmit={handleCreateOrder} className="mt-4 space-y-4">
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="block text-xs font-medium text-[#242424]">Customer *</label>
+                  <label className="block text-[12px] font-medium text-dark-charcoal">Customer *</label>
                   <select
                     required
                     value={customerId}
@@ -424,7 +448,7 @@ export function SalesOrdersClient({
                       setCustomerId(nextCust);
                       lines.forEach((l, idx) => refreshLinePrice(idx, nextCust, l.product_id, l.unit_id));
                     }}
-                    className="mt-1 h-9 w-full rounded-lg border border-[#E5E5E5] bg-white px-3 text-sm"
+                    className="mt-1 h-9 w-full rounded border border-outline bg-surface px-3 text-[13px] focus:border-primary focus:outline-none"
                   >
                     {customers.map((c) => (
                       <option key={c.id} value={c.id}>
@@ -434,12 +458,12 @@ export function SalesOrdersClient({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#242424]">Warehouse *</label>
+                  <label className="block text-[12px] font-medium text-dark-charcoal">Warehouse *</label>
                   <select
                     required
                     value={warehouseId}
                     onChange={(e) => setWarehouseId(e.target.value)}
-                    className="mt-1 h-9 w-full rounded-lg border border-[#E5E5E5] bg-white px-3 text-sm"
+                    className="mt-1 h-9 w-full rounded border border-outline bg-surface px-3 text-[13px] focus:border-primary focus:outline-none"
                   >
                     {warehouses.map((w) => (
                       <option key={w.id} value={w.id}>
@@ -449,39 +473,38 @@ export function SalesOrdersClient({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-[#242424]">Order Date</label>
+                  <label className="block text-[12px] font-medium text-dark-charcoal">Order Date</label>
                   <input
                     type="date"
                     value={orderDate}
                     onChange={(e) => setOrderDate(e.target.value)}
-                    className="mt-1 h-9 w-full rounded-lg border border-[#E5E5E5] px-3 text-sm"
+                    className="mt-1 h-9 w-full rounded border border-outline bg-surface px-3 text-[13px] focus:border-primary focus:outline-none"
                   />
                 </div>
               </div>
 
               {selectedCustomer && (
-                <div className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-[#E5E5E5] bg-[#F7F7F5] px-3 py-2 text-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 rounded border border-outline bg-surface-subtle px-3 py-2 text-[12px] tabular-nums">
                   <span>
-                    Current AR: <strong className="font-mono">{formatBDT(selectedCustomer.outstanding_balance)}</strong>
+                    Current AR: <strong>{formatBDT(selectedCustomer.outstanding_balance)}</strong>
                   </span>
                   <span>
                     Credit Limit:{' '}
-                    <strong className="font-mono">
+                    <strong>
                       {Number(selectedCustomer.credit_limit) > 0
                         ? formatBDT(selectedCustomer.credit_limit)
                         : 'Unlimited'}
                     </strong>
                   </span>
                   <span>
-                    Projected: <strong className="font-mono">{formatBDT(creditStatus.projectedBalance)}</strong>
+                    Projected: <strong>{formatBDT(creditStatus.projectedBalance)}</strong>
                   </span>
                 </div>
               )}
 
-              {/* Lines */}
               <div className="space-y-2">
                 <div className="flex items-center justify-between">
-                  <span className="text-xs font-medium text-[#242424]">Order Items</span>
+                  <span className="text-[12px] font-medium text-dark-charcoal">Order Items</span>
                   <button
                     type="button"
                     onClick={() => {
@@ -502,7 +525,7 @@ export function SalesOrdersClient({
                         refreshLinePrice(nextIdx, customerId, p.id, uId);
                       }
                     }}
-                    className="text-xs font-medium text-[#111111] hover:underline"
+                    className="text-[12px] font-medium text-on-surface hover:underline"
                   >
                     + Add Line
                   </button>
@@ -512,7 +535,7 @@ export function SalesOrdersClient({
                   const prod = products.find((p) => p.id === line.product_id);
                   const unitOptions = getProductUnits(prod);
                   return (
-                    <div key={idx} className="grid grid-cols-12 items-center gap-2 rounded-lg border border-[#E5E5E5] p-2">
+                    <div key={idx} className="grid grid-cols-12 items-center gap-2 rounded border border-outline p-2">
                       <select
                         value={line.product_id}
                         onChange={(e) => {
@@ -538,7 +561,7 @@ export function SalesOrdersClient({
                           );
                           refreshLinePrice(idx, customerId, nextProdId, nextUnitId);
                         }}
-                        className="col-span-4 h-8 rounded border border-[#E5E5E5] bg-white px-2 text-xs"
+                        className="col-span-4 h-8 rounded border border-outline bg-surface px-2 text-[12px] focus:border-primary focus:outline-none"
                       >
                         {products.map((p) => (
                           <option key={p.id} value={p.id}>
@@ -556,7 +579,7 @@ export function SalesOrdersClient({
                           );
                           refreshLinePrice(idx, customerId, line.product_id, nextUnit);
                         }}
-                        className="col-span-2 h-8 rounded border border-[#E5E5E5] bg-white px-2 text-xs"
+                        className="col-span-2 h-8 rounded border border-outline bg-surface px-2 text-[12px] focus:border-primary focus:outline-none"
                       >
                         {unitOptions.map((u) => (
                           <option key={u.id} value={u.id}>
@@ -576,7 +599,7 @@ export function SalesOrdersClient({
                           )
                         }
                         placeholder="Qty"
-                        className="col-span-2 h-8 rounded border border-[#E5E5E5] px-2 text-xs font-mono"
+                        className="col-span-2 h-8 rounded border border-outline bg-surface px-2 text-[12px] tabular-nums focus:border-primary focus:outline-none"
                       />
 
                       <input
@@ -590,14 +613,14 @@ export function SalesOrdersClient({
                           )
                         }
                         placeholder="Price"
-                        className="col-span-3 h-8 rounded border border-[#E5E5E5] px-2 text-xs font-mono"
+                        className="col-span-3 h-8 rounded border border-outline bg-surface px-2 text-[12px] tabular-nums focus:border-primary focus:outline-none"
                       />
 
                       <button
                         type="button"
                         disabled={lines.length === 1}
                         onClick={() => setLines((prev) => prev.filter((_, i) => i !== idx))}
-                        className="col-span-1 flex h-8 items-center justify-center text-[#737373] hover:text-red-600 disabled:opacity-30"
+                        className="col-span-1 flex h-8 items-center justify-center text-secondary-text hover:text-error disabled:opacity-30"
                       >
                         <Trash2 className="h-3.5 w-3.5" />
                       </button>
@@ -607,20 +630,20 @@ export function SalesOrdersClient({
               </div>
 
               {!creditStatus.allowed && (
-                <div className="rounded-lg border border-red-200 bg-red-50 p-3 text-xs text-red-800">
+                <div className="rounded border border-error/30 bg-error-container p-3 text-[12px] text-on-error-container">
                   <div className="flex items-center gap-1.5 font-semibold">
                     <ShieldAlert className="h-4 w-4" />
-                    Credit limit exceeded by {formatBDT(creditStatus.exceededBy)}
+                    <span>Credit limit exceeded by {formatBDT(creditStatus.exceededBy)}</span>
                   </div>
                   {canOverrideCredit ? (
                     <div className="mt-2 space-y-2">
-                      <label className="flex items-center gap-2 font-medium text-[#111111]">
+                      <label className="flex items-center gap-2 font-medium text-on-surface">
                         <input
                           type="checkbox"
                           checked={creditOverride}
                           onChange={(e) => setCreditOverride(e.target.checked)}
                         />
-                        Approve Credit Limit Override (Manager/Owner)
+                        <span>Approve Credit Limit Override (Manager/Owner)</span>
                       </label>
                       {creditOverride && (
                         <input
@@ -628,36 +651,47 @@ export function SalesOrdersClient({
                           value={creditOverrideReason}
                           onChange={(e) => setCreditOverrideReason(e.target.value)}
                           placeholder="Reason for credit limit override..."
-                          className="h-8 w-full rounded border border-red-300 bg-white px-2 text-xs text-[#111111]"
+                          className="h-8 w-full rounded border border-outline bg-surface px-2 text-[12px] text-on-surface"
                         />
                       )}
                     </div>
                   ) : (
                     <p className="mt-1">
-                      You do not have permission (`customers:override_credit`) to override this limit.
+                      Your role does not have permission (`customers:override_credit`) to override this limit.
                     </p>
                   )}
                 </div>
               )}
 
-              <div className="flex items-center justify-between border-t border-[#E5E5E5] pt-4">
-                <div className="text-sm">
-                  Total: <span className="font-mono text-base font-semibold">{formatBDT(orderTotal)}</span>
+              <div>
+                <label className="block text-[12px] font-medium text-dark-charcoal">Order Notes</label>
+                <input
+                  value={notes}
+                  onChange={(e) => setNotes(e.target.value)}
+                  placeholder="Delivery instructions or route note"
+                  className="mt-1 h-9 w-full rounded border border-outline bg-surface px-3 text-[13px] focus:border-primary focus:outline-none"
+                />
+              </div>
+
+              <div className="flex items-center justify-between border-t border-outline pt-4">
+                <div className="text-[13px]">
+                  Total: <span className="text-[16px] font-semibold tabular-nums">{formatBDT(orderTotal)}</span>
                 </div>
                 <div className="flex gap-2">
                   <button
                     type="button"
                     onClick={() => setShowCreateModal(false)}
-                    className="h-9 rounded-lg border border-[#E5E5E5] px-4 text-sm font-medium text-[#242424]"
+                    className="h-9 rounded border border-outline bg-surface px-4 text-[13px] font-medium text-dark-charcoal hover:bg-surface-subtle whitespace-nowrap"
                   >
                     Cancel
                   </button>
                   <button
                     type="submit"
                     disabled={submitting || (!creditStatus.allowed && !creditOverride)}
-                    className="h-9 rounded-lg bg-[#111111] px-4 text-sm font-medium text-white hover:bg-[#242424] disabled:opacity-50"
+                    className="h-9 rounded bg-primary px-4 text-[13px] font-medium text-on-primary hover:bg-secondary inline-flex items-center gap-1.5 disabled:opacity-50 whitespace-nowrap"
                   >
-                    {submitting ? 'Confirming...' : 'Confirm Order'}
+                    {submitting && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
+                    <span>{submitting ? 'Confirming...' : 'Confirm Order'}</span>
                   </button>
                 </div>
               </div>

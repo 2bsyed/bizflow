@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
@@ -43,6 +43,7 @@ interface NavGroupItem {
   href: string;
   icon: React.ComponentType<{ className?: string }>;
   permission?: PermissionCode;
+  comingSoon?: boolean;
   children?: NavSubItem[];
 }
 
@@ -70,6 +71,7 @@ const WORKSPACE_NAV: NavGroupItem[] = [
     href: '/purchases/orders',
     icon: ShoppingBag,
     permission: 'purchases:view',
+    comingSoon: true,
     children: [
       { label: 'Purchase Orders', href: '/purchases/orders' },
       { label: 'Goods Received', href: '/purchases/receipts' },
@@ -105,6 +107,7 @@ const WORKSPACE_NAV: NavGroupItem[] = [
     href: '/suppliers',
     icon: Truck,
     permission: 'suppliers:view',
+    comingSoon: true,
     children: [
       { label: 'Supplier Directory', href: '/suppliers' },
       { label: 'Payables', href: '/suppliers/payables' },
@@ -124,6 +127,7 @@ const INSIGHTS_NAV: NavGroupItem[] = [
     href: '/reports',
     icon: BarChart3,
     permission: 'reports:view',
+    comingSoon: true,
   },
 ];
 
@@ -177,11 +181,32 @@ export function AppShell({
   const [switchingOrgId, setSwitchingOrgId] = useState<string | null>(null);
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
     Sales: pathname.startsWith('/sales'),
-    Purchases: pathname.startsWith('/purchases'),
+    Purchases: false,
     Inventory: pathname.startsWith('/inventory'),
     Customers: pathname.startsWith('/customers'),
-    Suppliers: pathname.startsWith('/suppliers'),
+    Suppliers: false,
   });
+
+  useEffect(() => {
+    setExpandedGroups((prev) => ({
+      ...prev,
+      Sales: prev.Sales || pathname.startsWith('/sales'),
+      Inventory: prev.Inventory || pathname.startsWith('/inventory'),
+      Customers: prev.Customers || pathname.startsWith('/customers'),
+    }));
+  }, [pathname]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setOrgMenuOpen(false);
+        setProfileMenuOpen(false);
+        setMobileOpen(false);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, []);
 
   const handleSwitchOrganization = async (orgId: string) => {
     if (orgId === organization.id) {
@@ -239,42 +264,62 @@ export function AppShell({
           return (
             <div key={item.label} className="flex flex-col">
               <div className="flex items-center">
-                <Link
-                  href={item.href}
-                  onClick={() => setMobileOpen(false)}
-                  className={cn(
-                    'flex-1 flex items-center gap-2.5 px-2.5 py-2 rounded text-[13px] font-medium transition-colors duration-100 min-w-0',
-                    isGroupActive
-                      ? 'bg-surface-subtle border border-outline text-on-surface'
-                      : 'border border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle',
-                  )}
-                >
-                  <Icon className="w-[17px] h-[17px] shrink-0" />
-                  {!collapsed && <span className="truncate">{item.label}</span>}
-                </Link>
-                {!collapsed && item.children && (
-                  <button
-                    type="button"
-                    aria-label={`Toggle ${item.label} submenu`}
-                    onClick={() =>
-                      setExpandedGroups((prev) => ({
-                        ...prev,
-                        [item.label]: !isExpanded,
-                      }))
-                    }
-                    className="p-1.5 text-on-surface-variant hover:text-on-surface rounded"
+                {item.comingSoon ? (
+                  <div
+                    aria-disabled="true"
+                    title={`${item.label} module is scheduled in upcoming release`}
+                    className="flex-1 flex items-center justify-between gap-2 px-2.5 py-2 rounded text-[13px] font-medium text-muted-text cursor-not-allowed min-w-0"
                   >
-                    <ChevronRight
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <Icon className="w-[17px] h-[17px] shrink-0" />
+                      {!collapsed && <span className="truncate">{item.label}</span>}
+                    </div>
+                    {!collapsed && (
+                      <span className="px-1.5 py-0.5 rounded bg-surface-subtle border border-outline text-[10px] font-medium text-secondary-text shrink-0">
+                        Soon
+                      </span>
+                    )}
+                  </div>
+                ) : (
+                  <>
+                    <Link
+                      href={item.href}
+                      onClick={() => setMobileOpen(false)}
                       className={cn(
-                        'w-3.5 h-3.5 transition-transform duration-100',
-                        isExpanded && 'rotate-90',
+                        'flex-1 flex items-center gap-2.5 px-2.5 py-2 rounded text-[13px] font-medium transition-colors duration-100 min-w-0',
+                        isGroupActive
+                          ? 'bg-surface-subtle border border-outline text-on-surface'
+                          : 'border border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle',
                       )}
-                    />
-                  </button>
+                    >
+                      <Icon className="w-[17px] h-[17px] shrink-0" />
+                      {!collapsed && <span className="truncate">{item.label}</span>}
+                    </Link>
+                    {!collapsed && item.children && (
+                      <button
+                        type="button"
+                        aria-label={`Toggle ${item.label} submenu`}
+                        onClick={() =>
+                          setExpandedGroups((prev) => ({
+                            ...prev,
+                            [item.label]: !isExpanded,
+                          }))
+                        }
+                        className="p-1.5 text-on-surface-variant hover:text-on-surface rounded"
+                      >
+                        <ChevronRight
+                          className={cn(
+                            'w-3.5 h-3.5 transition-transform duration-100',
+                            isExpanded && 'rotate-90',
+                          )}
+                        />
+                      </button>
+                    )}
+                  </>
                 )}
               </div>
 
-              {!collapsed && item.children && isExpanded && (
+              {!collapsed && !item.comingSoon && item.children && isExpanded && (
                 <div className="ml-6 mt-0.5 pl-2.5 border-l border-outline flex flex-col gap-0.5">
                   {item.children.map((sub) => {
                     const isSubActive = pathname === sub.href;
@@ -309,6 +354,9 @@ export function AppShell({
       const sub = group.children?.find((c) => c.href === pathname);
       if (sub) return `${group.label} / ${sub.label}`;
     }
+    if (pathname.startsWith('/sales/invoices/')) return 'Sales / Invoice Detail';
+    if (pathname.startsWith('/customers/')) return 'Customers / Customer Ledger';
+    if (pathname.startsWith('/inventory/products/')) return 'Inventory / Product Detail';
     return 'Workspace';
   })();
 
