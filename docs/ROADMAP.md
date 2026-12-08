@@ -2,12 +2,14 @@
 
 ## Milestone 1: GitHub Repository, Architecture & Infrastructure
 - [x] Initialize repository structure and documentation
-- [ ] Create private GitHub repository (`2bsyed/bizflow`) with `main` and `development` branches
-- [ ] Provision Supabase project (`bizflow-production`)
-- [ ] Connect Vercel deployment pipeline
+- [x] Create private GitHub repository (`2bsyed/bizflow`) with `main` and `development` branches
+- [x] Provision Supabase project (`bizflow-production`, `ap-southeast-1`)
+- [x] Scaffold Next.js App Router, Tailwind CSS, TypeScript, Vitest, Playwright & `/api/health`
+- [ ] Connect Vercel deployment pipeline (pending Vercel plugin sign-in)
 
 ## Milestone 2: Authentication, Tenancy & Database Foundation
-- [ ] Supabase PostgreSQL schema migrations & RLS policies
+- [x] Supabase PostgreSQL schema migrations (55 tables, indexes, triggers, storage buckets) & RLS policies
+- [x] Transactional RPC foundation (`create_organization_with_owner`, `accept_organization_invitation`, `next_document_number`, `post_stock_movement`)
 - [ ] Auth flows (sign up, sign in, password reset, email verification, org onboarding & switching)
 - [ ] RBAC roles, permissions, team management & invitations
 
