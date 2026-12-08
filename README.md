@@ -56,5 +56,6 @@ npm run dev
 - [Database Design](docs/DATABASE.md)
 - [Security](docs/SECURITY.md)
 - [Deployment](docs/DEPLOYMENT.md)
+- [Backup & Recovery](docs/BACKUP_AND_RECOVERY.md)
 - [User Guide](docs/USER_GUIDE.md)
 - [Roadmap](docs/ROADMAP.md)
