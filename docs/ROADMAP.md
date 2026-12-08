@@ -14,8 +14,9 @@
 - [x] RBAC roles, permissions, team management, invitations & live cross-tenant RLS isolation verification
 
 ## Milestone 3: Master Data & Inventory
-- [ ] Products, categories, brands, multi-unit conversions
-- [ ] Warehouses, stock ledger, batches & expiry, transfers, adjustments, stock counts
+- [x] Products, categories, brands, multi-unit conversions (`/inventory/products`, `/inventory/products/[id]`)
+- [x] Warehouses, transactional stock ledger, batches & expiry, transfers, adjustments (`/inventory/stock`, `/inventory/movements`, `/inventory/batches`, `/inventory/warehouses`)
+- [x] Atomic PostgreSQL inventory RPCs with idempotency, FEFO batch allocation, negative stock guard, and WAC valuation
 - [ ] Excel/CSV import pipeline
 
 ## Milestone 4: Purchasing & Supplier Workflows
