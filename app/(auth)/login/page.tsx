@@ -16,7 +16,9 @@ function LoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(
-    callbackError ? 'Authentication link expired or invalid. Please sign in again.' : null,
+    callbackError
+      ? 'Could not auto-resume from that confirmation link (for example, if opened in a different browser). If you already opened the verification link, sign in with your email and password below.'
+      : null,
   );
   const [loading, setLoading] = useState(false);
 
