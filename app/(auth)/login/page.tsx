@@ -33,10 +33,22 @@ function LoginForm() {
     setLoading(true);
     try {
       const supabase = createClient();
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: parsed.data.email,
-        password: parsed.data.password,
-      });
+      let signInError: { message: string } | null = null;
+      for (let attempt = 0; attempt < 2; attempt++) {
+        const { error: authErr } = await supabase.auth.signInWithPassword({
+          email: parsed.data.email,
+          password: parsed.data.password,
+        });
+        if (!authErr) {
+          signInError = null;
+          break;
+        }
+        signInError = authErr;
+        const msg = authErr.message.toLowerCase();
+        const isTransient = msg.includes('fetch') || msg.includes('526') || msg.includes('network');
+        if (!isTransient || attempt === 1) break;
+        await new Promise((resolve) => setTimeout(resolve, 700));
+      }
       if (signInError) {
         setError(signInError.message);
         return;

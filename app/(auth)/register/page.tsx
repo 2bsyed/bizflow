@@ -7,22 +7,52 @@ import { Loader2, Lock, Mail, Phone, User } from 'lucide-react';
 import { createClient } from '@/lib/supabase/client';
 import { registerSchema } from '@/lib/validations/auth';
 
+const PLAN_LABELS: Record<string, string> = {
+  starter: 'Starter · ৳2,900/mo billed annually',
+  growth: 'Growth · ৳6,900/mo billed annually',
+  enterprise: 'Enterprise · ৳14,900/mo billed annually',
+};
+
+async function signInWithRetry(email: string, password: string) {
+  const supabase = createClient();
+  let lastError: { message: string } | null = null;
+
+  for (let attempt = 0; attempt < 2; attempt++) {
+    const { error } = await supabase.auth.signInWithPassword({ email, password });
+    if (!error) return null;
+    lastError = error;
+    const lower = error.message.toLowerCase();
+    const isTransient =
+      lower.includes('fetch') || lower.includes('526') || lower.includes('network');
+    if (!isTransient || attempt === 1) {
+      return error;
+    }
+    await new Promise((resolve) => setTimeout(resolve, 700));
+  }
+
+  return lastError;
+}
+
 function RegisterForm() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const nextPath = searchParams.get('next') || '/onboarding';
+  const planParam = (searchParams.get('plan') || '').toLowerCase();
+  const selectedPlanLabel = PLAN_LABELS[planParam] ?? null;
 
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [phone, setPhone] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
+  const [accountExists, setAccountExists] = useState(false);
   const [verificationSent, setVerificationSent] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+    setAccountExists(false);
 
     const parsed = registerSchema.safeParse({ fullName, email, phone, password });
     if (!parsed.success) {
@@ -30,38 +60,58 @@ function RegisterForm() {
       return;
     }
 
+    const safeNext =
+      nextPath.startsWith('/') && !nextPath.startsWith('//') ? nextPath : '/onboarding';
+
     setLoading(true);
     try {
-      const supabase = createClient();
-      const safeNext = nextPath.startsWith('/') && !nextPath.startsWith('//') ? nextPath : '/onboarding';
-      const redirectTo = `${window.location.origin}/auth/callback?next=${encodeURIComponent(safeNext)}`;
-
-      const { data, error: signUpError } = await supabase.auth.signUp({
-        email: parsed.data.email,
-        password: parsed.data.password,
-        options: {
-          emailRedirectTo: redirectTo,
-          data: {
-            full_name: parsed.data.fullName,
-            phone: parsed.data.phone || null,
-          },
-        },
+      const response = await fetch('/api/auth/register', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          fullName: parsed.data.fullName,
+          email: parsed.data.email,
+          phone: parsed.data.phone ?? '',
+          password: parsed.data.password,
+          nextPath: safeNext,
+        }),
       });
 
-      if (signUpError) {
-        setError(signUpError.message);
+      const payload = (await response.json().catch(() => null)) as {
+        error?: string;
+        requiresEmailConfirmation?: boolean;
+      } | null;
+
+      if (!response.ok) {
+        if (response.status === 409) {
+          setAccountExists(true);
+        }
+        setError(payload?.error ?? 'Unable to create account right now. Please try again.');
         return;
       }
 
-      if (data.session) {
-        router.push(safeNext);
-        router.refresh();
+      if (payload?.requiresEmailConfirmation) {
+        setVerificationSent(true);
         return;
       }
 
-      setVerificationSent(true);
-    } catch {
-      setError('Unable to register right now. Please try again.');
+      const signInError = await signInWithRetry(parsed.data.email, parsed.data.password);
+      if (signInError) {
+        setError(
+          `Account created, but automatic sign-in hit a temporary error (${signInError.message}). Please sign in below.`,
+        );
+        setAccountExists(true);
+        return;
+      }
+
+      router.push(safeNext);
+      router.refresh();
+    } catch (err) {
+      setError(
+        err instanceof Error && err.message
+          ? err.message
+          : 'Unable to register right now. Please try again.',
+      );
     } finally {
       setLoading(false);
     }
@@ -92,6 +142,11 @@ function RegisterForm() {
   return (
     <div className="bg-surface border border-outline rounded-lg p-6 sm:p-8">
       <div className="mb-6">
+        {selectedPlanLabel && (
+          <div className="mb-3 inline-flex items-center px-2.5 py-1 rounded border border-outline bg-surface-subtle font-mono text-[11px] text-on-surface">
+            Selected plan: {selectedPlanLabel}
+          </div>
+        )}
         <h1 className="text-[20px] font-semibold tracking-tight text-on-surface">
           Create your BizFlow account
         </h1>
@@ -105,7 +160,12 @@ function RegisterForm() {
           role="alert"
           className="mb-4 px-3.5 py-2.5 rounded border border-error/30 bg-error-container text-on-error-container text-[13px]"
         >
-          {error}
+          <p>{error}</p>
+          {accountExists && (
+            <Link href="/login" className="mt-1.5 inline-block font-medium underline">
+              Go to sign in
+            </Link>
+          )}
         </div>
       )}
 
@@ -206,7 +266,13 @@ function RegisterForm() {
 
 export default function RegisterPage() {
   return (
-    <Suspense fallback={<div className="bg-surface border border-outline rounded-lg p-8 text-[13px] text-secondary-text">Loading...</div>}>
+    <Suspense
+      fallback={
+        <div className="bg-surface border border-outline rounded-lg p-8 text-[13px] text-secondary-text">
+          Loading...
+        </div>
+      }
+    >
       <RegisterForm />
     </Suspense>
   );
