@@ -15,7 +15,17 @@ test.describe('BizFlow Auth & Protected Routes Smoke', () => {
     await expect(page).toHaveURL(/\/login/);
     await expect(page.getByRole('heading', { name: /Sign in to BizFlow/i })).toBeVisible();
 
-    for (const protectedRoute of ['/customers', '/sales/orders', '/sales/invoices', '/collections']) {
+    for (const protectedRoute of [
+      '/customers',
+      '/sales/orders',
+      '/sales/invoices',
+      '/collections',
+      '/purchases/orders',
+      '/purchases/receipts',
+      '/suppliers',
+      '/suppliers/payables',
+      '/reports',
+    ]) {
       await page.goto(protectedRoute);
       await expect(page).toHaveURL(/\/login/);
     }

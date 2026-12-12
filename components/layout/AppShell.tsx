@@ -71,7 +71,6 @@ const WORKSPACE_NAV: NavGroupItem[] = [
     href: '/purchases/orders',
     icon: ShoppingBag,
     permission: 'purchases:view',
-    comingSoon: true,
     children: [
       { label: 'Purchase Orders', href: '/purchases/orders' },
       { label: 'Goods Received', href: '/purchases/receipts' },
@@ -107,7 +106,6 @@ const WORKSPACE_NAV: NavGroupItem[] = [
     href: '/suppliers',
     icon: Truck,
     permission: 'suppliers:view',
-    comingSoon: true,
     children: [
       { label: 'Supplier Directory', href: '/suppliers' },
       { label: 'Payables', href: '/suppliers/payables' },
@@ -127,7 +125,6 @@ const INSIGHTS_NAV: NavGroupItem[] = [
     href: '/reports',
     icon: BarChart3,
     permission: 'reports:view',
-    comingSoon: true,
   },
 ];
 
@@ -179,22 +176,42 @@ export function AppShell({
   const [orgMenuOpen, setOrgMenuOpen] = useState(false);
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
   const [switchingOrgId, setSwitchingOrgId] = useState<string | null>(null);
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+  const activePath = pendingHref ?? pathname;
+  const isNavigating = pendingHref !== null && pendingHref !== pathname;
+
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
-    Sales: pathname.startsWith('/sales'),
-    Purchases: false,
-    Inventory: pathname.startsWith('/inventory'),
-    Customers: pathname.startsWith('/customers'),
-    Suppliers: false,
+    Sales: activePath.startsWith('/sales'),
+    Purchases: activePath.startsWith('/purchases'),
+    Inventory: activePath.startsWith('/inventory'),
+    Customers: activePath.startsWith('/customers'),
+    Suppliers: activePath.startsWith('/suppliers'),
   });
+
+  useEffect(() => {
+    setPendingHref(null);
+  }, [pathname]);
 
   useEffect(() => {
     setExpandedGroups((prev) => ({
       ...prev,
-      Sales: prev.Sales || pathname.startsWith('/sales'),
-      Inventory: prev.Inventory || pathname.startsWith('/inventory'),
-      Customers: prev.Customers || pathname.startsWith('/customers'),
+      Sales: prev.Sales || activePath.startsWith('/sales'),
+      Purchases: prev.Purchases || activePath.startsWith('/purchases'),
+      Inventory: prev.Inventory || activePath.startsWith('/inventory'),
+      Customers: prev.Customers || activePath.startsWith('/customers'),
+      Suppliers: prev.Suppliers || activePath.startsWith('/suppliers'),
     }));
-  }, [pathname]);
+  }, [activePath]);
+
+  const handleNavClick = (href: string, groupLabel?: string) => {
+    if (href !== pathname) {
+      setPendingHref(href);
+    }
+    if (groupLabel) {
+      setExpandedGroups((prev) => ({ ...prev, [groupLabel]: true }));
+    }
+    setMobileOpen(false);
+  };
 
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
@@ -256,8 +273,8 @@ export function AppShell({
         {visibleItems.map((item) => {
           const Icon = item.icon;
           const isGroupActive =
-            pathname === item.href ||
-            item.children?.some((child) => pathname === child.href) ||
+            activePath === item.href ||
+            item.children?.some((child) => activePath === child.href) ||
             false;
           const isExpanded = expandedGroups[item.label] ?? isGroupActive;
 
@@ -284,9 +301,10 @@ export function AppShell({
                   <>
                     <Link
                       href={item.href}
-                      onClick={() => setMobileOpen(false)}
+                      prefetch={true}
+                      onClick={() => handleNavClick(item.href, item.children ? item.label : undefined)}
                       className={cn(
-                        'flex-1 flex items-center gap-2.5 px-2.5 py-2 rounded text-[13px] font-medium transition-colors duration-100 min-w-0',
+                        'flex-1 flex items-center gap-2.5 px-2.5 py-2 rounded text-[13px] font-medium transition-colors duration-75 min-w-0',
                         isGroupActive
                           ? 'bg-surface-subtle border border-outline text-on-surface'
                           : 'border border-transparent text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle',
@@ -322,16 +340,17 @@ export function AppShell({
               {!collapsed && !item.comingSoon && item.children && isExpanded && (
                 <div className="ml-6 mt-0.5 pl-2.5 border-l border-outline flex flex-col gap-0.5">
                   {item.children.map((sub) => {
-                    const isSubActive = pathname === sub.href;
+                    const isSubActive = activePath === sub.href;
                     return (
                       <Link
                         key={sub.href}
                         href={sub.href}
-                        onClick={() => setMobileOpen(false)}
+                        prefetch={true}
+                        onClick={() => handleNavClick(sub.href, item.label)}
                         className={cn(
-                          'px-2 py-1.5 rounded text-[12px] font-medium transition-colors duration-100',
+                          'px-2 py-1.5 rounded text-[12px] font-medium transition-colors duration-75',
                           isSubActive
-                            ? 'bg-surface-subtle text-on-surface'
+                            ? 'bg-surface-subtle text-on-surface font-semibold'
                             : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-subtle',
                         )}
                       >
@@ -350,13 +369,14 @@ export function AppShell({
 
   const currentPageLabel = (() => {
     for (const group of [...WORKSPACE_NAV, ...INSIGHTS_NAV, ...ADMIN_NAV]) {
-      if (pathname === group.href) return group.label;
-      const sub = group.children?.find((c) => c.href === pathname);
+      if (activePath === group.href) return group.label;
+      const sub = group.children?.find((c) => c.href === activePath);
       if (sub) return `${group.label} / ${sub.label}`;
     }
-    if (pathname.startsWith('/sales/invoices/')) return 'Sales / Invoice Detail';
-    if (pathname.startsWith('/customers/')) return 'Customers / Customer Ledger';
-    if (pathname.startsWith('/inventory/products/')) return 'Inventory / Product Detail';
+    if (activePath.startsWith('/sales/invoices/')) return 'Sales / Invoice Detail';
+    if (activePath.startsWith('/customers/')) return 'Customers / Customer Ledger';
+    if (activePath.startsWith('/suppliers/')) return 'Suppliers / Supplier Ledger';
+    if (activePath.startsWith('/inventory/products/')) return 'Inventory / Product Detail';
     return 'Workspace';
   })();
 
@@ -507,6 +527,14 @@ export function AppShell({
       {/* Main Content Area */}
       <div className="flex-1 flex flex-col min-w-0 min-h-screen">
         <header className="h-16 bg-surface border-b border-outline px-4 lg:px-8 flex items-center justify-between gap-4 sticky top-0 z-30">
+          {isNavigating && (
+            <div
+              aria-hidden="true"
+              className="absolute bottom-0 left-0 right-0 h-[2px] bg-surface-subtle overflow-hidden"
+            >
+              <div className="h-full w-1/3 bg-primary animate-pulse" />
+            </div>
+          )}
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
@@ -601,9 +629,11 @@ export function AppShell({
       >
         <Link
           href="/overview"
+          prefetch={true}
+          onClick={() => handleNavClick('/overview')}
           className={cn(
             'flex flex-col items-center justify-center gap-0.5 min-w-[64px] py-1',
-            pathname === '/overview' ? 'text-on-surface' : 'text-on-surface-variant',
+            activePath === '/overview' ? 'text-on-surface' : 'text-on-surface-variant',
           )}
         >
           <LayoutDashboard className="w-5 h-5" />
@@ -611,9 +641,11 @@ export function AppShell({
         </Link>
         <Link
           href="/sales/orders"
+          prefetch={true}
+          onClick={() => handleNavClick('/sales/orders', 'Sales')}
           className={cn(
             'flex flex-col items-center justify-center gap-0.5 min-w-[64px] py-1',
-            pathname.startsWith('/sales') ? 'text-on-surface' : 'text-on-surface-variant',
+            activePath.startsWith('/sales') ? 'text-on-surface' : 'text-on-surface-variant',
           )}
         >
           <Receipt className="w-5 h-5" />
@@ -621,9 +653,11 @@ export function AppShell({
         </Link>
         <Link
           href="/inventory/stock"
+          prefetch={true}
+          onClick={() => handleNavClick('/inventory/stock', 'Inventory')}
           className={cn(
             'flex flex-col items-center justify-center gap-0.5 min-w-[64px] py-1',
-            pathname.startsWith('/inventory') ? 'text-on-surface' : 'text-on-surface-variant',
+            activePath.startsWith('/inventory') ? 'text-on-surface' : 'text-on-surface-variant',
           )}
         >
           <PackageCheck className="w-5 h-5" />
@@ -631,9 +665,11 @@ export function AppShell({
         </Link>
         <Link
           href="/collections"
+          prefetch={true}
+          onClick={() => handleNavClick('/collections')}
           className={cn(
             'flex flex-col items-center justify-center gap-0.5 min-w-[64px] py-1',
-            pathname.startsWith('/collections') ? 'text-on-surface' : 'text-on-surface-variant',
+            activePath.startsWith('/collections') ? 'text-on-surface' : 'text-on-surface-variant',
           )}
         >
           <CreditCard className="w-5 h-5" />
